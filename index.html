@@ -1,0 +1,32 @@
+<!doctype html><html lang=fr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>SenseAtlas · Atlas de la perception</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(1220px,91%);background:#f8f4e9;color:#183c34;font:18px/1.53 Georgia,serif;--r:#a63d22;--l:#c9c7b4}header,section,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:3px double;padding:16px 0;font-size:26px;letter-spacing:-1px}i,a,small{color:var(--r)}small,h3{font: bold 11px/1.6 Arial;letter-spacing:1.55px;text-transform:uppercase}h1,h2{font-weight:400;line-height:1.03;letter-spacing:-.045em;margin:14px 0}h1{font-size:clamp(43px,6vw,86px)}h2{font-size:clamp(34px,4vw,55px)}section{padding:32px 0}svg{width:37%;max-height:250px}nav{border-block:1px solid;padding:15px 0}button,input,select{background:transparent;color:inherit;font:15px Arial;border:1px solid var(--l);padding:13px;cursor:pointer}input{flex:1;min-width:170px;cursor:text}button:hover,button[aria-pressed=true],#ris{color:white;background:#193f37}main{display:grid;grid-template-columns:34% 1fr;gap:5%;margin:28px 0}aside{max-height:78vh;overflow:auto}aside button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--l);font:20px Georgia;padding:17px 12px}aside small{display:block;color:inherit;margin-bottom:6px}article{min-width:0}h3{margin:24px 0 6px;color:var(--r)}p{margin:6px 0 20px}li{margin:14px 0;font:15px/1.5 Arial;overflow-wrap:anywhere}ol{padding-left:22px}footer{margin:15px 0;font:14px Arial}details{padding:16px 0;border-top:1px solid var(--l);font:15px/1.6 Arial}summary{cursor:pointer}#question{font:italic 24px/1.3 Georgia}a{margin-right:15px}@media(max-width:750px){main{display:block}aside{max-height:190px;margin-bottom:24px}svg{display:none}nav>*{flex:auto}header small{display:none}section{padding:18px 0}aside button{padding:10px;font-size:17px}}
+</style>
+<header><span>◉　Sense<i>Atlas</i></span><small>Psychophysique　 /　 Vol. 01</small><button id=mode>Bibliographie ↗</button></header>
+<section><div><small>30 fiches　 ·　 134 références</small><h1>Atlas de la<br><i>perception</i></h1></div><svg viewBox="0 0 440 250" fill="none" stroke="#234a3c" aria-hidden=true id=plate></svg></section>
+<nav><input id=q type=search placeholder="Rechercher un phénomène, auteur, DOI…" aria-label=Recherche><select id=sense aria-label=Modalité><option value="">Tous les sens</option><option value=O>Olfaction</option><option value=V>Vision</option><option value=A>Audition</option><option value=G>Gustation</option><option value=M>Multisensoriel</option></select><select id=axis aria-label=Dimension><option value="">Toutes les dimensions</option></select><button id=clear>Réinitialiser</button></nav>
+<footer><span id=count aria-live=polite></span><button id=ris>↓ Exporter en RIS</button></footer>
+<main><aside id=list></aside><article id=detail></article></main>
+<details><summary>Méthode et périmètre du corpus</summary>Sélection narrative de notices et résumés PubMed, décembre 2026. La première référence de chaque fiche fonde la synthèse. Les autres proposent des prolongements thématiques. Aucune revue systématique ni évaluation du risque de biais. L’export RIS contient les références filtrées, avec les noms tels qu’affichés dans PubMed. Vérifier les métadonnées avant citation.</details>
+<script src=refs.js></script><script src=cards.js></script><script>
+const el=id=>document.getElementById(id),names={O:'Olfaction',A:'Audition',V:'Vision',G:'Gustation'},norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;'),labels=c=>[...c[1]].map(k=>names[k]).join(' × ')
+el('plate').innerHTML=Array.from({length:44},(_,i)=>'<ellipse cx="220" cy="125" rx="'+(195-i*3.6)+'" ry="'+(70+i*.8)+'" transform="rotate('+(i-22)*1.25+' 220 125)" stroke-width=".8" stroke="'+(i>28?'#b04828':'#285044')+'"/>').join('')+'<circle cx="220" cy="125" r="31" fill="#ae4327" stroke="none"/><path d="M0 125H440M220 0V250" stroke-dasharray="3 5"/>'
+for(let s of new Set(cards.map(c=>c[2])))el('axis').add(new Option(s,s))
+let bib=false,chosen=2,papers=[]
+function entry(z){return '<li>'+esc(z.a.join(', '))+' ('+z.y+'). <b>'+esc(z.t)+'</b> <em>'+esc(z.j)+'</em><br><a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/'+z.id+'/">PMID '+z.id+' ↗</a>'+(z.d?'<a target="_blank" rel="noopener" href="https://doi.org/'+encodeURI(z.d)+'">'+esc(z.d)+' ↗</a>':'')+'</li>'}
+function render(){
+let m=el('sense').value,a=el('axis').value,q=norm(el('q').value.trim()),items=cards.filter(c=>(!m||(m==='M'?c[1].length>1:c[1].includes(m)))&&(!a||c[2]===a)).map(c=>[c,refs[c[0]].filter(z=>norm(c.join(' ')+labels(c)+JSON.stringify(z)).includes(q))]).filter(v=>v[1].length)
+items.sort(([c],[d])=>(d[0]===2)-(c[0]===2))
+papers=items.flatMap(v=>v[1]).sort((a,b)=>b.y-a.y)
+el('count').textContent=items.length+' fiche(s) · '+papers.length+' référence(s) dans la sélection'
+el('ris').disabled=!papers.length
+el('mode').textContent=bib?'Retour aux fiches':'Bibliographie ↗'
+if(!items.some(([c])=>c[0]===chosen))chosen=items[0]?.[0][0]
+el('list').innerHTML=items.map(([c],i)=>'<button aria-pressed="'+(chosen===c[0]&&!bib)+'" onclick="chosen='+c[0]+';bib=false;render()"><small>'+labels(c)+' · '+c[2]+'</small>'+c[3]+'</button>').join('')
+let c=cards[chosen],r=refs[chosen]
+el('detail').innerHTML=!items.length?'Aucun résultat. Essaie un autre terme.':bib?'<h2>Bibliographie</h2><ol>'+papers.map(entry).join('')+'</ol>':'<small>'+labels(c)+'　 /　 '+c[2]+'</small><h2>'+c[3]+'</h2><p id=question>'+c[4]+'</p><h3>Protocole et résultats</h3><p>'+c[5]+'</p><h3>Portée du résultat</h3><p>'+c[6]+'</p><h3>Source principale</h3><ol>'+entry(r[0])+'</ol>'+(r.length>1?'<h3>Pour approfondir</h3><ol start=2>'+r.slice(1).map(entry).join('')+'</ol>':'')
+}
+el('mode').onclick=()=>{bib=!bib;render()};el('clear').onclick=()=>{for(let k of ['q','axis','sense'])el(k).value='';chosen=2;render()}
+document.oninput=render
+el('ris').onclick=()=>{let b=document.createElement('a');b.download='SenseAtlas.ris';b.href=URL.createObjectURL(new Blob([papers.map(z=>['TY  - JOUR','TI  - '+z.t,...z.a.map(a=>'AU  - '+a),'PY  - '+z.y,'JO  - '+z.j,...(z.d?['DO  - '+z.d]:[]),'UR  - https://pubmed.ncbi.nlm.nih.gov/'+z.id+'/','ER  - '].join('\r\n')).join('\r\n\r\n')+'\r\n'],{type:'text/plain;charset=utf-8'}));b.click()};render()
+</script></html>
