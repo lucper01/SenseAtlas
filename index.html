@@ -1,32 +1,167 @@
-<!doctype html><html lang=fr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>SenseAtlas · Atlas de la perception</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SenseAtlas · Atlas de la perception</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;width:min(1220px,91%);background:#f8f4e9;color:#183c34;font:18px/1.53 Georgia,serif;--r:#a63d22;--l:#c9c7b4}header,section,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:3px double;padding:16px 0;font-size:26px;letter-spacing:-1px}i,a,small{color:var(--r)}small,h3{font: bold 11px/1.6 Arial;letter-spacing:1.55px;text-transform:uppercase}h1,h2{font-weight:400;line-height:1.03;letter-spacing:-.045em;margin:14px 0}h1{font-size:clamp(43px,6vw,86px)}h2{font-size:clamp(34px,4vw,55px)}section{padding:32px 0}svg{width:37%;max-height:250px}nav{border-block:1px solid;padding:15px 0}button,input,select{background:transparent;color:inherit;font:15px Arial;border:1px solid var(--l);padding:13px;cursor:pointer}input{flex:1;min-width:170px;cursor:text}button:hover,button[aria-pressed=true],#ris{color:white;background:#193f37}main{display:grid;grid-template-columns:34% 1fr;gap:5%;margin:28px 0}aside{max-height:78vh;overflow:auto}aside button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--l);font:20px Georgia;padding:17px 12px}aside small{display:block;color:inherit;margin-bottom:6px}article{min-width:0}h3{margin:24px 0 6px;color:var(--r)}p{margin:6px 0 20px}li{margin:14px 0;font:15px/1.5 Arial;overflow-wrap:anywhere}ol{padding-left:22px}footer{margin:15px 0;font:14px Arial}details{padding:16px 0;border-top:1px solid var(--l);font:15px/1.6 Arial}summary{cursor:pointer}#question{font:italic 24px/1.3 Georgia}a{margin-right:15px}@media(max-width:750px){main{display:block}aside{max-height:190px;margin-bottom:24px}svg{display:none}nav>*{flex:auto}header small{display:none}section{padding:18px 0}aside button{padding:10px;font-size:17px}}
-</style>
-<header><span>◉　Sense<i>Atlas</i></span><small>Psychophysique　 /　 Vol. 02</small><button id=mode>Bibliographie ↗</button></header>
-<section><div><small>60 fiches　 ·　 268 références</small><h1>Atlas de la<br><i>perception</i></h1></div><svg viewBox="0 0 440 250" fill="none" stroke="#234a3c" aria-hidden=true id=plate></svg></section>
-<nav><input id=q type=search placeholder="Rechercher un phénomène, auteur, DOI…" aria-label=Recherche><select id=sense aria-label=Modalité><option value="">Tous les sens</option><option value=O>Olfaction</option><option value=V>Vision</option><option value=A>Audition</option><option value=G>Gustation</option><option value=T>Toucher</option><option value=M>Multisensoriel</option></select><select id=axis aria-label=Dimension><option value="">Toutes les dimensions</option></select><select id=edition aria-label="Édition"><option value="">Toutes les fiches</option><option value="2">30 nouveautés</option><option value="1">Première sélection</option></select><button id=clear>Réinitialiser</button></nav>
-<footer><span id=count aria-live=polite></span><button id=ris>↓ Exporter en RIS</button></footer>
-<main><aside id=list></aside><article id=detail></article></main>
-<details><summary>Méthode et périmètre du corpus</summary>Sélection narrative de notices et résumés PubMed, décembre 2026. La première référence de chaque fiche fonde la synthèse. Les autres proposent des prolongements thématiques. Aucune revue systématique ni évaluation du risque de biais. L’export RIS contient les références filtrées, avec les noms tels qu’affichés dans PubMed. Vérifier les métadonnées avant citation.</details>
-<script src=refs.js></script><script src=cards.js></script><script>
-const el=id=>document.getElementById(id),names={O:'Olfaction',A:'Audition',V:'Vision',G:'Gustation',T:'Toucher'},norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;'),labels=c=>[...c[1]].map(k=>names[k]).join(' × ')
-el('plate').innerHTML=Array.from({length:44},(_,i)=>'<ellipse cx="220" cy="125" rx="'+(195-i*3.6)+'" ry="'+(70+i*.8)+'" transform="rotate('+(i-22)*1.25+' 220 125)" stroke-width=".8" stroke="'+(i>28?'#b04828':'#285044')+'"/>').join('')+'<circle cx="220" cy="125" r="31" fill="#ae4327" stroke="none"/><path d="M0 125H440M220 0V250" stroke-dasharray="3 5"/>'
-for(let s of new Set(cards.map(c=>c[2])))el('axis').add(new Option(s,s))
-let bib=false,chosen=2,papers=[]
-function entry(z){return '<li>'+esc(z.a.join(', '))+' ('+z.y+'). <b>'+esc(z.t)+'</b> <em>'+esc(z.j)+'</em><br><a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/'+z.id+'/">PMID '+z.id+' ↗</a>'+(z.d?'<a target="_blank" rel="noopener" href="https://doi.org/'+encodeURI(z.d)+'">'+esc(z.d)+' ↗</a>':'')+'</li>'}
-function render(){
-let m=el('sense').value,a=el('axis').value,q=norm(el('q').value.trim()),items=cards.filter(c=>(!el("edition").value||(c[0]>=31?2:1)==el("edition").value)&&(!m||(m==='M'?c[1].length>1:c[1].includes(m)))&&(!a||c[2]===a)).map(c=>[c,refs[c[0]].filter(z=>norm(c.join(' ')+labels(c)+JSON.stringify(z)).includes(q))]).filter(v=>v[1].length)
-items.sort(([c],[d])=>(d[0]===2)-(c[0]===2))
-papers=items.flatMap(v=>v[1]).sort((a,b)=>b.y-a.y)
-el('count').textContent=items.length+' fiche(s) · '+papers.length+' référence(s) dans la sélection'
-el('ris').disabled=!papers.length
-el('mode').textContent=bib?'Retour aux fiches':'Bibliographie ↗'
-if(!items.some(([c])=>c[0]===chosen))chosen=items[0]?.[0][0]
-el('list').innerHTML=items.map(([c],i)=>'<button aria-pressed="'+(chosen===c[0]&&!bib)+'" onclick="chosen='+c[0]+';bib=false;render()"><small>'+labels(c)+' · '+c[2]+'</small>'+c[3]+'</button>').join('')
-let c=cards[chosen],r=refs[chosen]
-el('detail').innerHTML=!items.length?'Aucun résultat. Essaie un autre terme.':bib?'<h2>Bibliographie</h2><ol>'+papers.map(entry).join('')+'</ol>':'<small>'+labels(c)+'　 /　 '+c[2]+'</small><h2>'+c[3]+'</h2><p id=question>'+c[4]+'</p><h3>Protocole et résultats</h3><p>'+c[5]+'</p><h3>Portée du résultat</h3><p>'+c[6]+'</p><h3>Source principale</h3><ol>'+entry(r[0])+'</ol>'+(r.length>1?'<h3>Pour approfondir</h3><ol start=2>'+r.slice(1).map(entry).join('')+'</ol>':'')
+*{box-sizing:border-box}
+body{--paper:#f8f5ed;--ink:#153f35;--soft:#51655c;--rule:#c9cabb;--accent:#a13b20;--tint:#eee9dc;--card:#fffdf7;margin:0 auto;width:min(92%,1330px);background:var(--paper);color:var(--ink);font:17px/1.53 Georgia,serif}
+body.dark{--paper:#112a25;--ink:#f7ecd5;--soft:#c5d1c5;--rule:#44615a;--accent:#ffa582;--tint:#1d3932;--card:#18312c;color-scheme:dark}
+header,section,nav,footer,.row,.actions,.filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,section,footer,.row{justify-content:space-between}
+header{padding:16px 0;border-bottom:1px solid var(--ink);font-size:28px;letter-spacing:-1.6px}
+header span:first-child{display:flex;align-items:center}header svg{margin-right:9px}
+i,small,a{color:var(--accent)}
+button,input,select{cursor:pointer;font:14px/1.35 system-ui;color:var(--ink);background:transparent;border:1px solid var(--rule);padding:11px 14px;border-radius:5px;max-width:100%;min-height:43px}
+input{cursor:text}button:hover,select:hover{border-color:var(--ink)}button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true],.solid{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+section{position:relative;padding:26px 0 24px;overflow:hidden}
+h1,h2,h3,p,h4{margin:0}h1,h2,h3{font-weight:400;line-height:1.04;letter-spacing:-.04em}
+h1{font-size:clamp(46px,5.3vw,82px);margin:10px 0 12px}
+h2{font-size:clamp(34px,3.8vw,60px);margin:15px 0 10px}
+h3{font-size:26px;margin:12px 0}h4,small{font:650 11px/1.6 system-ui;letter-spacing:1.4px;text-transform:uppercase}
+h4{color:var(--accent);margin-bottom:6px}
+#plate{width:35%;height:201px;position:absolute;right:0;pointer-events:none}
+section p,.meta,footer,details{color:var(--soft);font:14px/1.55 system-ui}
+nav{position:sticky;top:0;background:var(--paper);z-index:5;border-block:1px solid var(--ink);gap:30px}
+nav button{font-weight:600;color:var(--soft);border:0;border-bottom:3px solid transparent;border-radius:0;padding:13px 0 11px}
+nav button[aria-pressed=true]{background:none;color:var(--accent);border-color:var(--accent)}
+.filters{scroll-margin-top:65px;margin:20px 0 12px;gap:8px}
+.filters>*{background:var(--card);min-width:0}
+#q{flex:1;min-width:190px}
+#resultbar{padding-bottom:14px;border-bottom:1px solid var(--rule)}
+main{margin:24px 0 50px;min-height:40vh}
+#reader,.year{scroll-margin-top:60px}#reader{display:grid;grid-template-columns:30% minmax(0,1fr);gap:4%}
+aside{overflow:auto;max-height:80dvh;position:sticky;top:65px;scrollbar-width:thin;padding-right:5px}
+aside button{display:block;width:100%;border:0;border-bottom:1px solid var(--rule);text-align:left;padding:14px 15px;font:20px/1.18 Georgia;border-radius:0}
+aside button small{display:block;font-size:10px;margin-bottom:6px;color:inherit;opacity:.85}
+aside button:hover{background:var(--tint);color:var(--ink)}
+aside button[aria-pressed=true]{border-left:4px solid #df7954}
+#sheet{min-width:0}#sheet .row{align-items:flex-start}
+.question{font-size:clamp(21px,2.1vw,30px);line-height:1.27;font-style:italic;max-width:36em}
+.actions{gap:7px;margin:20px 0}
+.actions button{font-size:13px}
+.study{padding:20px 0;border-block:1px solid var(--rule);font-size:19px;line-height:1.6}
+.study p{max-width:72ch}.limit{margin-top:20px;background:var(--tint);padding:16px 18px;font-size:17px;border-left:3px solid var(--accent)}
+.cite{font:14px/1.6 system-ui;margin:14px 0;padding:0 0 16px;overflow-wrap:anywhere;border-bottom:1px solid var(--rule)}
+.cite a{margin-right:14px;display:inline-block;text-underline-offset:3px}
+.cite b{font-weight:620}.cite .meta{margin-bottom:4px}
+details{border-bottom:1px solid var(--rule);padding:14px 0}
+summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.link{background:none;border:0;padding:4px 0;min-height:34px;text-decoration:underline;text-underline-offset:4px;color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px}
+.box{padding:22px;border:1px solid var(--rule);background:var(--card);min-width:0}
+.box h4{margin-top:18px}.box p{font-size:16px}
+#years{display:flex;align-items:end;height:155px;gap:5px;border-bottom:1px solid var(--ink);margin:24px 0 16px}
+#years button{flex:1;padding:0;min-height:5px;background:var(--accent);border:none;border-radius:0;color:var(--paper)}
+#years button:hover{background:var(--ink)}
+.year{display:grid;grid-template-columns:85px 1fr;border-bottom:1px solid var(--rule);padding:18px 0;gap:10px}
+.year span{font-size:26px;color:var(--accent)}
+.year button{display:block;font:20px/1.35 Georgia;border:none;text-align:left;padding:9px}
+.year button:hover{background:var(--tint)}
+footer{margin:24px 0 38px}.mobile,[hidden]{display:none!important}
+#info{padding:14px 0}.notice{padding:32px 0;font:18px/1.5 system-ui}.notice button{margin-top:20px}
+@media(max-width:980px){#plate{width:32%;height:auto}.filters>*{flex:1 1 155px}#q{flex:2 1 220px}nav{gap:22px}}
+@media(max-width:720px){
+ body{width:92%;font-size:16px}header{font-size:24px;padding:10px 0}header .actions{margin:0}header button{padding:8px 10px}header svg{width:27px}
+ section{padding:19px 0}h1{font-size:clamp(38px,9vw,54px);max-width:72%}#plate{width:38%;right:-6%;top:24px}
+ section small{font-size:10px}section p{font-size:13px}
+ nav{gap:0;justify-content:space-between}nav button{font-size:12px;padding:12px 0 9px}
+ .filters{display:grid;grid-template-columns:1fr 1fr;margin:12px 0 8px;gap:6px}#q{grid-column:1/-1;width:100%;font-size:16px}.filters select{max-width:100%;font-size:13px;padding:8px}
+ #reader{display:block}aside{max-height:49dvh;position:static;margin-bottom:15px;padding:0}aside:not(.opened){display:none}
+ .mobile{display:inline-block!important}#jump{width:100%;margin-bottom:14px}
+ main{margin:12px 0 28px}.actions{gap:6px;margin:12px 0}.actions button{padding:9px 10px;font-size:13px}
+ .meta{font-size:12px}#resultbar{gap:7px;padding-bottom:8px}#resultbar button{font-size:12px;padding:7px}
+ .study{font-size:17px;padding:15px 0}h2{margin:10px 0}.year{grid-template-columns:58px 1fr}.year span{font-size:20px}.year button{font-size:18px}
+ #years{gap:2px}#years button{font-size:0}#plate{pointer-events:none}
 }
-el('mode').onclick=()=>{bib=!bib;render()};el('clear').onclick=()=>{for(let k of ['q','axis','sense','edition'])el(k).value='';chosen=2;render();el('list').scrollTop=0}
-document.oninput=()=>{render();el("list").scrollTop=0}
-el('ris').onclick=()=>{let b=document.createElement('a');b.download='SenseAtlas.ris';b.href=URL.createObjectURL(new Blob([papers.map(z=>['TY  - JOUR','TI  - '+z.t,...z.a.map(a=>'AU  - '+a),'PY  - '+z.y,'JO  - '+z.j,...(z.d?['DO  - '+z.d]:[]),'UR  - https://pubmed.ncbi.nlm.nih.gov/'+z.id+'/','ER  - '].join('\r\n')).join('\r\n\r\n')+'\r\n'],{type:'text/plain;charset=utf-8'}));b.click()};render()
-</script></html>
+@media(max-width:380px){nav button{font-size:11px}header svg{display:none}header button{font-size:12px}.row{gap:6px}.actions button{font-size:12px;padding:8px}}
+@media print{header,section,.filters,nav,#resultbar,aside,.actions,footer,#info,#jump,button{display:none!important}#reader{display:block}body{background:white;color:black;width:100%}.grid{display:block}.box{break-inside:avoid}details{display:none}}
+</style></head>
+<body><header><span><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor"><circle cx="20" cy="20" r="18"/><ellipse cx="20" cy="20" rx="10" ry="18"/><ellipse cx="20" cy="20" rx="18" ry="10"/><circle cx="20" cy="20" r="5" fill="#b55031"/></svg>Sense<i>Atlas</i></span><div class="actions"><button id="theme">Mode sombre</button><button id="starred" aria-pressed="false">☆ Favoris</button></div></header>
+<section><div><small>Psychophysique　 /　 Vol. 03</small><h1>Atlas de la <i>perception</i></h1><p id="total"></p></div><svg id="plate" viewBox="0 0 420 230" aria-hidden="true"></svg></section>
+<nav><button>Explorer</button><button>Comparer <span id="amount"></span></button><button>Chronologie</button><button>Bibliographie</button></nav>
+<div class="filters"><input id="q" type="search" placeholder="Phénomène, auteur, DOI, PMID…" aria-label="Recherche"><select id="sense" aria-label="Sens"><option value="">Tous les sens</option><option value="M">Multisensoriel</option></select><select id="axis" aria-label="Dimension"><option value="">Toutes les dimensions</option></select><select id="edition" aria-label="Édition"><option value="">Toutes les éditions</option><option value="3">12 nouveautés</option><option value="2">Volume 02</option><option value="1">Volume 01</option></select><button id="clear">Réinitialiser</button></div>
+<div class="row" id="resultbar"><span class="meta" id="count" aria-live="polite"></span><button id="ris" class="solid">↓ Exporter en RIS</button></div>
+<main><div id="reader"><div><button id="jump" class="mobile" aria-expanded="false">Parcourir les fiches ▾</button><aside id="list"></aside></div><article id="sheet"></article></div><div id="other" hidden></div></main>
+<details id="info"><summary>Méthode, sources et limites</summary><p>Sélection narrative de notices et résumés PubMed. Chaque synthèse s’appuie sur sa source principale. Les lectures complémentaires fournissent des pistes thématiques. Les études ne sont pas pondérées selon leur qualité méthodologique. Le corpus ne constitue pas une revue systématique.</p><p>La chronologie utilise la date de publication de la source principale. La recherche porte sur les fiches et les métadonnées des références. Lorsqu’une fiche correspond par une seule référence, la bibliothèque filtrée et l’export ne retiennent que les notices correspondantes. Le lecteur garde la fiche complète. Les métadonnées RIS sont à contrôler avant citation.</p><p>Les favoris, le thème et le comparateur sont conservés dans le navigateur lorsque le stockage local est disponible.</p></details>
+<footer><span>SenseAtlas　 /　 Corpus francophone de psychologie expérimentale</span><button class="link" id="up">Haut de page ↑</button></footer>
+<script src="refs.js"></script><script src="cards.js"></script><script>
+const $=id=>document.getElementById(id),names={O:'Olfaction',A:'Audition',V:'Vision',G:'Gustation',T:'Toucher',I:'Interoception',P:'Proprioception',B:'Vestibulaire',H:'Thermoception',N:'Nociception'};
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const card=i=>cards.find(c=>c[0]===i),edition=i=>i>=61?'3':i>=31?'2':'1',labels=c=>[...c[1]].map(k=>names[k]).join(' × '),source=c=>refs[c[0]][0];
+const meta=c=>'<small>'+labels(c)+'　 /　 '+c[2]+'</small>';
+const allPapers=refs.flat(),years=allPapers.map(z=>+z.y);
+$('total').textContent=cards.length+' fiches　·　'+allPapers.length+' références　·　'+Math.min(...years)+'–'+Math.max(...years);
+$('plate').innerHTML='<g stroke="currentColor" fill="none" stroke-width=".8">'+Array.from({length:43},(_,i)=>'<ellipse cx="207" cy="115" rx="'+(184-i*3.1)+'" ry="'+(35+i*1.35)+'" transform="rotate('+(i-21)*1.48+' 207 115)"/>').join('')+'<circle cx="207" cy="115" r="48"/><path d="M5 115H415 M207 0V230" stroke-dasharray="3 4"/></g><circle cx="207" cy="115" r="32" fill="#ba4b2c"/><circle cx="207" cy="115" r="13" fill="var(--paper)"/><circle cx="218" cy="106" r="4" fill="var(--ink)"/>';
+for(const [v,t] of Object.entries(names))$('sense').add(new Option(t,v));
+for(const a of new Set(cards.map(c=>c[2])))$('axis').add(new Option(a,a));
+let saved={};try{saved=JSON.parse(localStorage.getItem('sense.3'))||{}}catch{}
+const clean=a=>Array.isArray(a)?a.filter(i=>card(i)):[];
+let fav=new Set(clean(saved.fav)),pins=new Set(clean(saved.pins).slice(0,3)),dark=!!saved.dark,only=false,view=0,chosen=card(+location.hash.slice(1))&&location.hash?+location.hash.slice(1):69,items=[],papers=[];
+function save(){try{localStorage.setItem('sense.3',JSON.stringify({fav:[...fav],pins:[...pins],dark}))}catch{}}
+function theme(){document.body.classList.toggle('dark',dark);$('theme').textContent=dark?'Mode clair':'Mode sombre'}
+function citation(z){
+ return '<div class="cite"><div class="meta">'+esc(z.a.join(', '))+' ('+z.y+')</div><b>'+esc(z.t)+'</b> <em>'+esc(z.j)+'</em><br><a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/'+z.id+'/">PMID '+z.id+' ↗</a>'+(z.d?'<a target="_blank" rel="noopener" href="https://doi.org/'+encodeURI(z.d)+'">'+esc(z.d)+' ↗</a>':'')+'</div>';
+}
+function filters(){
+ const q=norm($('q').value.trim()),a=$('axis').value,m=$('sense').value,e=$('edition').value;
+ items=cards.filter(c=>(!only||fav.has(c[0]))&&(!m||(m==='M'?c[1].length>1:c[1].includes(m)))&&(!a||c[2]===a)&&(!e||edition(c[0])===e)).map(c=>{
+ const matches=norm(c.slice(2).join(' ')+' '+labels(c)).includes(q);
+ return [c,refs[c[0]].filter(z=>matches||norm(JSON.stringify(z)).includes(q))]}).filter(x=>x[1].length);
+ items.sort(([a],[b])=>(b[0]===69)-(a[0]===69)||b[0]-a[0]);
+ papers=items.flatMap(t=>t[1]).sort((a,b)=>b.y-a.y);
+}
+function picker(on){$('list').classList.toggle('opened',on);$('jump').setAttribute('aria-expanded',on);$('jump').textContent=on?'Fermer le sommaire ↑':'Parcourir les fiches ('+items.length+') ▾'}
+function openCard(i){
+ if(!items.some(([c])=>c[0]===i))clearFilters();
+ chosen=i;view=0;picker(false);render();try{history.replaceState(null,'','#'+i)}catch{};$('reader').scrollIntoView();const b=$('list').querySelector('[aria-pressed=true]');if(b)$('list').scrollTop=b.offsetTop-$('list').offsetTop;
+}
+function toggle(set,i){
+ if(set.has(i))set.delete(i);else set.add(i);save();render()
+}
+function sheet(c){
+ const i=c[0],primary=source(c),more=refs[i].slice(1),pos=items.findIndex(([a])=>a===c);
+ const near=cards.filter(a=>a!==c&&a[2]===c[2]).sort((a,b)=>Number(b[1]===c[1])-Number(a[1]===c[1])).slice(0,3);
+ return meta(c)+'<h2>'+c[3]+'</h2><p class="question">'+c[4]+'</p><div class="actions"><button onclick="toggle(fav,'+i+')" aria-pressed="'+fav.has(i)+'">'+(fav.has(i)?'★ Favori':'☆ Favori')+'</button><button onclick="toggle(pins,'+i+')" '+(pins.size>=3&&!pins.has(i)?'disabled':'')+'>'+(pins.has(i)?'Retirer du comparateur':pins.size>=3?'Comparateur plein':'+ Comparer')+'</button><button onclick="print()">Imprimer</button></div>'+
+ '<div class="study"><h4>Protocole et résultats　 /　 '+primary.y+'</h4><p>'+c[5]+'</p><div class="limit"><h4>Portée du résultat</h4>'+c[6]+'</div></div><h3>Source principale</h3>'+citation(primary)+(more.length?'<details><summary>Lectures complémentaires ('+more.length+')</summary>'+more.map(citation).join('')+'</details>':'')+
+ (near.length?'<h3>Sur le même thème</h3>'+near.map(z=>'<button class="link" onclick="openCard('+z[0]+')">'+z[3]+' ↗</button>').join('　'):'')+
+ '<div class="actions">'+(pos>0?'<button onclick="openCard('+items[pos-1][0][0]+')">← Précédente</button>':'')+(pos+1<items.length?'<button onclick="openCard('+items[pos+1][0][0]+')">Suivante →</button>':'')+'</div>'
+}
+function compare(){
+ return '<h3>Comparer les protocoles</h3><p class="meta">Choisissez jusqu’à trois fiches. Les seuils et les durées ne sont comparables que si les tâches et les unités le permettent.</p><div class="actions">'+(pins.size<3?'<select id="add" aria-label="Ajouter une fiche" onchange="if(this.value)toggle(pins,Number(this.value))"><option value="">Ajouter une fiche…</option>'+items.filter(([c])=>!pins.has(c[0])).map(([c])=>'<option value="'+c[0]+'">'+c[3]+'</option>').join('')+'</select>':'')+'<button onclick="pins.clear();save();render()">Vider la comparaison</button></div><div class="grid">'+[...pins].map(i=>{const c=card(i);return '<div class="box">'+meta(c)+'<h3>'+c[3]+'</h3><p><i>'+c[4]+'</i></p><h4>Protocole et résultats</h4><p>'+c[5]+'</p><h4>Limites</h4><p>'+c[6]+'</p>'+citation(source(c))+'<div class="actions"><button onclick="openCard('+i+')">Lire</button><button onclick="toggle(pins,'+i+')">Retirer</button></div></div>'}).join('')+'</div>'
+}
+function chronology(){
+ const groups={};for(const [c] of items)(groups[source(c).y]??=[]).push(c);
+ const ys=Object.keys(groups).sort(),max=Math.max(...ys.map(y=>groups[y].length));
+ return '<h3>Chronologie des études</h3><p class="meta">Chaque barre indique le nombre de sources principales publiées cette année-là. Les années sans fiche sont omises.</p><div id="years">'+ys.map(y=>'<button title="'+y+' · '+groups[y].length+'" aria-label="Année '+y+'" style="height:'+100*groups[y].length/max+'%" onclick="document.getElementById(\'y'+y+'\').scrollIntoView()">'+groups[y].length+'</button>').join('')+'</div><div class="row meta"><span>'+ys[0]+'</span><span>'+ys.at(-1)+'</span></div>'+ys.map(y=>'<div class="year" id="y'+y+'"><span>'+y+'</span><div>'+groups[y].map(c=>'<button onclick="openCard('+c[0]+')">'+c[3]+' ↗<br><small>'+labels(c)+'</small></button>').join('')+'</div></div>').join('')
+}
+function render(){
+ filters();
+ $('starred').setAttribute('aria-pressed',only);$('starred').textContent=(only?'★':'☆')+' Favoris '+fav.size;
+ $('amount').textContent=pins.size?'('+pins.size+')':'';
+ document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',i===view));
+ $('count').textContent=items.length+' fiche'+(items.length!==1?'s':'')+' · '+papers.length+' référence'+(papers.length!==1?'s':'');
+ $('ris').disabled=!papers.length;$('reader').hidden=view!==0||!items.length;$('other').hidden=!$('reader').hidden;
+ $('ris').textContent='↓ Exporter en RIS';
+ if(view===1){$('other').innerHTML=compare();papers=[...pins].flatMap(i=>refs[i]);$('ris').disabled=!papers.length;$('ris').textContent='↓ RIS de la comparaison';$('count').textContent=pins.size+' / 3 fiches · '+papers.length+' références';return}
+ if(!items.length){$('other').innerHTML='<div class="notice">'+(only?'Aucun favori dans cette sélection.':'Aucun résultat pour cette recherche.')+'<br><button onclick="clearFilters();render()">Voir tout le corpus</button></div>';return}
+ if(view===3){$('other').innerHTML='<h3>Bibliographie</h3><p class="meta">Références filtrées, de la plus récente à la plus ancienne.</p>'+papers.map(citation).join('');return}
+ if(view===2){$('other').innerHTML=chronology();return}
+ if(!items.some(([c])=>c[0]===chosen))chosen=items[0][0][0];
+ $('list').innerHTML=items.map(([c])=>'<button aria-pressed="'+(c[0]===chosen)+'" onclick="openCard('+c[0]+')"><small>'+labels(c)+' · '+source(c).y+'</small>'+(fav.has(c[0])?'★ ':'')+c[3]+'</button>').join('');
+ $('sheet').innerHTML=sheet(card(chosen));picker($('list').classList.contains('opened'));
+}
+function clearFilters(){for(const id of ['sense','axis','edition','q'])$(id).value='';only=false}
+document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{view=i;render();if(scrollY>document.querySelector('section').offsetHeight)document.querySelector('.filters').scrollIntoView()});
+for(const k of ['sense','axis','edition','q'])$(k).oninput=()=>{render();$('list').scrollTop=0};
+$('clear').onclick=()=>{clearFilters();chosen=69;render();$('list').scrollTop=0};
+$('starred').onclick=()=>{only=!only;view=0;render()};
+$('theme').onclick=()=>{dark=!dark;theme();save()};
+$('jump').onclick=()=>picker(!$('list').classList.contains('opened'));
+$('up').onclick=()=>window.scrollTo(0,0);
+$('ris').onclick=()=>{
+ const link=document.createElement('a');link.download='SenseAtlas.ris';
+ const data=papers.map(z=>['TY  - JOUR','TI  - '+z.t,...z.a.map(a=>'AU  - '+a),'PY  - '+z.y,'JO  - '+z.j,...(z.d?['DO  - '+z.d]:[]),'UR  - https://pubmed.ncbi.nlm.nih.gov/'+z.id+'/','ER  - '].join('\r\n')).join('\r\n\r\n');
+ link.href=URL.createObjectURL(new Blob([data+'\r\n'],{type:'text/plain;charset=utf-8'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+};
+theme();render()
+</script></body></html>
