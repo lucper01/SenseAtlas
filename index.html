@@ -74,16 +74,32 @@ footer{margin:24px 0 38px}.mobile,[hidden]{display:none!important}
 }
 @media(max-width:380px){nav button{font-size:11px}header svg{display:none}header button{font-size:12px}.row{gap:6px}.actions button{font-size:12px;padding:8px}}
 @media print{header,section,.filters,nav,#resultbar,aside,.actions,footer,#info,#jump,button{display:none!important}#reader{display:block}body{background:white;color:black;width:100%}.grid{display:block}.box{break-inside:avoid}details{display:none}}
+
+@media(max-width:600px){nav{display:grid;grid-template-columns:repeat(3,1fr)}nav button:last-child{grid-column:span 2}}
+#lab{scroll-margin-top:100px;margin:20px auto;max-width:1100px}
+#modules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));gap:7px}
+#modules button{text-align:left;padding:13px;font: bold 18px Georgia}
+#modules span{display:block;font:12px system-ui;margin-top:5px}
+#lab .box{margin:18px 0;padding:clamp(14px,3vw,34px);overflow-wrap:anywhere}
+#lab .track{height:12px;background:var(--tint);margin:8px 0 18px;position:relative}
+.track b{display:block;height:100%;background:var(--accent);min-width:3px}
+#lab input[type=range]{width:min(100%,440px);padding:0;accent-color:var(--accent)}
+.branch{border-left:2px solid var(--rule);padding:0 0 14px 18px;margin-left:10px}
+.branch button{position:relative;text-align:left;background:var(--paper)}
+.branch button:before{content:"";position:absolute;left:-25px;top:45%;background:var(--accent);border-radius:50%;width:10px;height:10px}
+#lab h2{font-size:clamp(26px,4vw,44px)}
+#lab p{max-width:76ch}
+@media(max-width:550px){#modules{grid-template-columns:1fr 1fr}#modules button{padding:9px;font-size:16px}#modules button:last-child{grid-column:span 2}}
 </style></head>
 <body><header><span><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor"><circle cx="20" cy="20" r="18"/><ellipse cx="20" cy="20" rx="10" ry="18"/><ellipse cx="20" cy="20" rx="18" ry="10"/><circle cx="20" cy="20" r="5" fill="#b55031"/></svg>Sense<i>Atlas</i></span><div class="actions"><button id="theme">Mode sombre</button><button id="starred" aria-pressed="false">☆ Favoris</button></div></header>
 <section><div><small>Psychophysique　 /　 Vol. 03</small><h1>Atlas de la <i>perception</i></h1><p id="total"></p></div><svg id="plate" viewBox="0 0 420 230" aria-hidden="true"></svg></section>
-<nav><button>Explorer</button><button>Comparer <span id="amount"></span></button><button>Chronologie</button><button>Bibliographie</button></nav>
+<nav><button>Explorer</button><button>Comparer <span id="amount"></span></button><button>Chronologie</button><button>Bibliographie</button><button>Ateliers</button></nav>
 <div class="filters"><input id="q" type="search" placeholder="Phénomène, auteur, DOI, PMID…" aria-label="Recherche"><select id="sense" aria-label="Sens"><option value="">Tous les sens</option><option value="M">Multisensoriel</option></select><select id="axis" aria-label="Dimension"><option value="">Toutes les dimensions</option></select><select id="edition" aria-label="Édition"><option value="">Toutes les éditions</option><option value="3">12 nouveautés</option><option value="2">Volume 02</option><option value="1">Volume 01</option></select><button id="clear">Réinitialiser</button></div>
 <div class="row" id="resultbar"><span class="meta" id="count" aria-live="polite"></span><button id="ris" class="solid">↓ Exporter en RIS</button></div>
-<main><div id="reader"><div><button id="jump" class="mobile" aria-expanded="false">Parcourir les fiches ▾</button><aside id="list"></aside></div><article id="sheet"></article></div><div id="other" hidden></div></main>
+<div id="lab" hidden></div><main><div id="reader"><div><button id="jump" class="mobile" aria-expanded="false">Parcourir les fiches ▾</button><aside id="list"></aside></div><article id="sheet"></article></div><div id="other" hidden></div></main>
 <details id="info"><summary>Méthode, sources et limites</summary><p>Sélection narrative de notices et résumés PubMed. Chaque synthèse s’appuie sur sa source principale. Les lectures complémentaires fournissent des pistes thématiques. Les études ne sont pas pondérées selon leur qualité méthodologique. Le corpus ne constitue pas une revue systématique.</p><p>La chronologie utilise la date de publication de la source principale. La recherche porte sur les fiches et les métadonnées des références. Lorsqu’une fiche correspond par une seule référence, la bibliothèque filtrée et l’export ne retiennent que les notices correspondantes. Le lecteur garde la fiche complète. Les métadonnées RIS sont à contrôler avant citation.</p><p>Les favoris, le thème et le comparateur sont conservés dans le navigateur lorsque le stockage local est disponible.</p></details>
 <footer><span>SenseAtlas　 /　 Corpus francophone de psychologie expérimentale</span><button class="link" id="up">Haut de page ↑</button></footer>
-<script src="refs.js"></script><script src="cards.js"></script><script>
+<script src="refs.js"></script><script src="cards.js"></script><script src="lab.js"></script><script>
 const $=id=>document.getElementById(id),names={O:'Olfaction',A:'Audition',V:'Vision',G:'Gustation',T:'Toucher',I:'Interoception',P:'Proprioception',B:'Vestibulaire',H:'Thermoception',N:'Nociception'};
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -121,7 +137,7 @@ function toggle(set,i){
 function sheet(c){
  const i=c[0],primary=source(c),more=refs[i].slice(1),pos=items.findIndex(([a])=>a===c);
  const near=cards.filter(a=>a!==c&&a[2]===c[2]).sort((a,b)=>Number(b[1]===c[1])-Number(a[1]===c[1])).slice(0,3);
- return meta(c)+'<h2>'+c[3]+'</h2><p class="question">'+c[4]+'</p><div class="actions"><button onclick="toggle(fav,'+i+')" aria-pressed="'+fav.has(i)+'">'+(fav.has(i)?'★ Favori':'☆ Favori')+'</button><button onclick="toggle(pins,'+i+')" '+(pins.size>=3&&!pins.has(i)?'disabled':'')+'>'+(pins.has(i)?'Retirer du comparateur':pins.size>=3?'Comparateur plein':'+ Comparer')+'</button><button onclick="print()">Imprimer</button></div>'+
+ return meta(c)+'<h2>'+c[3]+'</h2><p class="question">'+c[4]+'</p><div class="actions"><button onclick="toggle(fav,'+i+')" aria-pressed="'+fav.has(i)+'">'+(fav.has(i)?'★ Favori':'☆ Favori')+'</button><button onclick="toggle(pins,'+i+')" '+(pins.size>=3&&!pins.has(i)?'disabled':'')+'>'+(pins.has(i)?'Retirer du comparateur':pins.size>=3?'Comparateur plein':'+ Comparer')+'</button><button onclick="print()">Imprimer</button></div>'+labLinks(i)+
  '<div class="study"><h4>Protocole et résultats　 /　 '+primary.y+'</h4><p>'+c[5]+'</p><div class="limit"><h4>Portée du résultat</h4>'+c[6]+'</div></div><h3>Source principale</h3>'+citation(primary)+(more.length?'<details><summary>Lectures complémentaires ('+more.length+')</summary>'+more.map(citation).join('')+'</details>':'')+
  (near.length?'<h3>Sur le même thème</h3>'+near.map(z=>'<button class="link" onclick="openCard('+z[0]+')">'+z[3]+' ↗</button>').join('　'):'')+
  '<div class="actions">'+(pos>0?'<button onclick="openCard('+items[pos-1][0][0]+')">← Précédente</button>':'')+(pos+1<items.length?'<button onclick="openCard('+items[pos+1][0][0]+')">Suivante →</button>':'')+'</div>'
@@ -139,6 +155,10 @@ function render(){
  $('starred').setAttribute('aria-pressed',only);$('starred').textContent=(only?'★':'☆')+' Favoris '+fav.size;
  $('amount').textContent=pins.size?'('+pins.size+')':'';
  document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',i===view));
+ for(const sel of ['.filters','#resultbar','main'])document.querySelector(sel).hidden=view===4;
+ $('lab').hidden=view!==4;
+ if(view===4){showLab();return}
+ $('lab').replaceChildren();
  $('count').textContent=items.length+' fiche'+(items.length!==1?'s':'')+' · '+papers.length+' référence'+(papers.length!==1?'s':'');
  $('ris').disabled=!papers.length;$('reader').hidden=view!==0||!items.length;$('other').hidden=!$('reader').hidden;
  $('ris').textContent='↓ Exporter en RIS';
@@ -151,7 +171,7 @@ function render(){
  $('sheet').innerHTML=sheet(card(chosen));picker($('list').classList.contains('opened'));
 }
 function clearFilters(){for(const id of ['sense','axis','edition','q'])$(id).value='';only=false}
-document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{view=i;render();if(scrollY>document.querySelector('section').offsetHeight)document.querySelector('.filters').scrollIntoView()});
+document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{view=i;render();if(i===4)$('lab').scrollIntoView();else if(scrollY>document.querySelector('section').offsetHeight)document.querySelector('.filters').scrollIntoView()});
 for(const k of ['sense','axis','edition','q'])$(k).oninput=()=>{render();$('list').scrollTop=0};
 $('clear').onclick=()=>{clearFilters();chosen=69;render();$('list').scrollTop=0};
 $('starred').onclick=()=>{only=!only;view=0;render()};
