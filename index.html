@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SenseAtlas · Atlas de la perception</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#153f35"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon.svg"><title>SenseAtlas · Atlas de la perception</title>
 <style>
 *{box-sizing:border-box}
 body{--paper:#f8f5ed;--ink:#153f35;--soft:#51655c;--rule:#c9cabb;--accent:#a13b20;--tint:#eee9dc;--card:#fffdf7;margin:0 auto;width:min(92%,1330px);background:var(--paper);color:var(--ink);font:17px/1.53 Georgia,serif}
@@ -90,20 +90,79 @@ footer{margin:24px 0 38px}.mobile,[hidden]{display:none!important}
 #lab h2{font-size:clamp(26px,4vw,44px)}
 #lab p{max-width:76ch}
 @media(max-width:550px){#modules{grid-template-columns:1fr 1fr}#modules button{padding:9px;font-size:16px}#modules button:last-child{grid-column:span 2}}
+#lab{max-width:1180px}
+#lab .box{border-radius:12px}
+#lab p{margin:12px 0}
+#lab summary{cursor:pointer;line-height:1.55;padding:9px 0}
+#modules button{background:var(--card);border-radius:9px;min-height:98px}
+#modules button span:first-child{color:var(--accent);margin:0 0 7px;font:italic 17px Georgia}
+#modules button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#modules button[aria-pressed=true] span{color:inherit}
+#lab .branch{padding-bottom:4px}
+#lab .branch button:before{display:none}
+#lab .branch summary{font:19px/1.3 Georgia}
+#lab .branch[open]{border-color:var(--accent)}
+#lab #field:not(:empty){width:min(100%,520px);height:clamp(195px,38vh,330px);margin:16px auto;display:grid;place-items:center;grid-template-columns:100%;grid-template-rows:100%;text-align:center;overflow:hidden;background:var(--tint);border-radius:9px}
+#field>div{width:100%}
+.answers{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.answers button{background:var(--card)}
+.answers.cells{display:grid;grid-template-columns:repeat(4,1fr);height:100%}
+.stat{display:grid;grid-template-columns:60px 1fr 105px;align-items:center;gap:8px;font:13px system-ui;margin:13px 0}
+.stat div{height:9px;background:var(--tint)}
+.stat i{background:var(--accent);height:100%;display:block}
+#stage label{font:14px system-ui}
+#stage select{background:var(--paper)}
+#stage details{margin:14px 0}
+#lab .grid>div{min-width:0}
+#panel>.actions:first-of-type{padding-bottom:16px;border-bottom:1px solid var(--rule)}
+#lab a{overflow-wrap:anywhere}
+#lab .track{height:7px}
+#lab .limit h4{margin-top:5px}
+@media(max-width:720px){
+ #reader,.year,.filters{scroll-margin-top:100px}
+ #lab .box{padding:12px}
+ #modules button{min-height:70px}
+ #modules button span:first-child{display:none}
+ header .actions{gap:4px}
+ #stage .actions{align-items:flex-end}
+ #stage label{flex:1 1 100px;min-width:0}
+ #stage select{display:block;width:100%;font-size:14px}
+ #lab h3{font-size:23px}
+ #lab .branch{margin-left:2px;padding-left:9px}
+ #lab .grid{grid-template-columns:1fr}
+}
+@media print{#modules,#field,#stage .actions{display:none!important}}
+
+#modules button{position:relative}
+.glyph{position:absolute;top:10px;right:10px;width:40px;color:var(--accent)}
+[aria-pressed=true] .glyph{color:inherit}
+#modules button span:first-of-type{margin:0 0 12px;color:var(--accent);font:italic 16px Georgia}
+#modules button[aria-pressed=true] span{color:inherit}
+#stage{scroll-margin:120px 0}
+#lab .branch[open] summary{font-weight:bold}
+#panel>.actions:first-of-type{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+#panel>.actions:first-of-type button{padding:9px}
+@media(max-width:720px){
+ #modules .glyph{display:none}
+ #modules button span:first-of-type{display:none}
+ #panel>.actions:first-of-type{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #panel>.actions:first-of-type button{padding:5px;font-size:12px}
+ #lab #field:not(:empty){scroll-margin-top:94px}
+}
 </style></head>
-<body><header><span><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor"><circle cx="20" cy="20" r="18"/><ellipse cx="20" cy="20" rx="10" ry="18"/><ellipse cx="20" cy="20" rx="18" ry="10"/><circle cx="20" cy="20" r="5" fill="#b55031"/></svg>Sense<i>Atlas</i></span><div class="actions"><button id="theme">Mode sombre</button><button id="starred" aria-pressed="false">☆ Favoris</button></div></header>
-<section><div><small>Psychophysique　 /　 Vol. 03</small><h1>Atlas de la <i>perception</i></h1><p id="total"></p></div><svg id="plate" viewBox="0 0 420 230" aria-hidden="true"></svg></section>
+<body><header><span><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor"><circle cx="20" cy="20" r="18"/><ellipse cx="20" cy="20" rx="10" ry="18"/><ellipse cx="20" cy="20" rx="18" ry="10"/><circle cx="20" cy="20" r="5" fill="#b55031"/></svg>Sense<i>Atlas</i></span><div class="actions"><button id="install" hidden>Installer</button><button id="theme">Mode sombre</button><button id="starred" aria-pressed="false">☆ Favoris</button></div></header>
+<section><div><small>Psychophysique　 /　 Vol. 04</small><h1>Atlas de la <i>perception</i></h1><p id="total"></p><button class="link" onclick="enterLab(1)">10 expériences interactives ↗</button></div><svg id="plate" viewBox="0 0 420 230" aria-hidden="true"></svg></section>
 <nav><button>Explorer</button><button>Comparer <span id="amount"></span></button><button>Chronologie</button><button>Bibliographie</button><button>Ateliers</button></nav>
-<div class="filters"><input id="q" type="search" placeholder="Phénomène, auteur, DOI, PMID…" aria-label="Recherche"><select id="sense" aria-label="Sens"><option value="">Tous les sens</option><option value="M">Multisensoriel</option></select><select id="axis" aria-label="Dimension"><option value="">Toutes les dimensions</option></select><select id="edition" aria-label="Édition"><option value="">Toutes les éditions</option><option value="3">12 nouveautés</option><option value="2">Volume 02</option><option value="1">Volume 01</option></select><button id="clear">Réinitialiser</button></div>
+<div class="filters"><input id="q" type="search" placeholder="Phénomène, auteur, DOI, PMID…" aria-label="Recherche"><select id="sense" aria-label="Sens"><option value="">Tous les sens</option><option value="M">Multisensoriel</option></select><select id="axis" aria-label="Dimension"><option value="">Toutes les dimensions</option></select><select id="edition" aria-label="Édition"><option value="">Toutes les éditions</option><option value="4">Volume 04</option><option value="3">Volume 03</option><option value="2">Volume 02</option><option value="1">Volume 01</option></select><button id="clear">Réinitialiser</button></div>
 <div class="row" id="resultbar"><span class="meta" id="count" aria-live="polite"></span><button id="ris" class="solid">↓ Exporter en RIS</button></div>
 <div id="lab" hidden></div><main><div id="reader"><div><button id="jump" class="mobile" aria-expanded="false">Parcourir les fiches ▾</button><aside id="list"></aside></div><article id="sheet"></article></div><div id="other" hidden></div></main>
-<details id="info"><summary>Méthode, sources et limites</summary><p>Sélection narrative de notices et résumés PubMed. Chaque synthèse s’appuie sur sa source principale. Les lectures complémentaires fournissent des pistes thématiques. Les études ne sont pas pondérées selon leur qualité méthodologique. Le corpus ne constitue pas une revue systématique.</p><p>La chronologie utilise la date de publication de la source principale. La recherche porte sur les fiches et les métadonnées des références. Lorsqu’une fiche correspond par une seule référence, la bibliothèque filtrée et l’export ne retiennent que les notices correspondantes. Le lecteur garde la fiche complète. Les métadonnées RIS sont à contrôler avant citation.</p><p>Les favoris, le thème et le comparateur sont conservés dans le navigateur lorsque le stockage local est disponible.</p></details>
-<footer><span>SenseAtlas　 /　 Corpus francophone de psychologie expérimentale</span><button class="link" id="up">Haut de page ↑</button></footer>
-<script src="refs.js"></script><script src="cards.js"></script><script src="lab.js"></script><script>
+<details id="info"><summary>Méthode, sources et limites</summary><p>Sélection narrative de notices et résumés PubMed. Chaque synthèse s’appuie sur sa source principale. Les lectures complémentaires fournissent des pistes thématiques. Les études ne sont pas pondérées selon leur qualité méthodologique. Le corpus ne constitue pas une revue systématique.</p><p>La chronologie utilise la date de publication de la source principale. La recherche porte sur les fiches et les métadonnées des références. Lorsqu’une fiche correspond par une seule référence, la bibliothèque filtrée et l’export ne retiennent que les notices correspondantes. Le lecteur garde la fiche complète. Les métadonnées RIS sont à contrôler avant citation.</p><p>Les dix démonstrations sont des adaptations pédagogiques. Les séries présentent chaque condition une ou trois fois en ordre aléatoire. Les réponses sont conservées dans l’onglet jusqu’au rechargement. Le fichier CSV indique le délai entre la disponibilité des choix et la réponse, en millisecondes. Les paramètres temporels ne sont pas validés par des mesures matérielles. Les favoris, le thème et le comparateur sont conservés dans le navigateur lorsque le stockage local est disponible.</p></details>
+<footer><span id="offline"></span><span>SenseAtlas　 /　 Corpus francophone de psychologie expérimentale</span><button class="link" id="up">Haut de page ↑</button></footer>
+<script src="refs.js"></script><script src="cards.js"></script><script src="volume4.js"></script><script src="tasks.js"></script><script src="lab.js"></script><script>
 const $=id=>document.getElementById(id),names={O:'Olfaction',A:'Audition',V:'Vision',G:'Gustation',T:'Toucher',I:'Interoception',P:'Proprioception',B:'Vestibulaire',H:'Thermoception',N:'Nociception'};
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const card=i=>cards.find(c=>c[0]===i),edition=i=>i>=61?'3':i>=31?'2':'1',labels=c=>[...c[1]].map(k=>names[k]).join(' × '),source=c=>refs[c[0]][0];
+const card=i=>cards.find(c=>c[0]===i),edition=i=>i>=73?'4':i>=61?'3':i>=31?'2':'1',labels=c=>[...c[1]].map(k=>names[k]).join(' × '),source=c=>refs[c[0]][0];
 const meta=c=>'<small>'+labels(c)+'　 /　 '+c[2]+'</small>';
 const allPapers=refs.flat(),years=allPapers.map(z=>+z.y);
 $('total').textContent=cards.length+' fiches　·　'+allPapers.length+' références　·　'+Math.min(...years)+'–'+Math.max(...years);
@@ -158,7 +217,8 @@ function render(){
  for(const sel of ['.filters','#resultbar','main'])document.querySelector(sel).hidden=view===4;
  $('lab').hidden=view!==4;
  if(view===4){showLab();return}
- $('lab').replaceChildren();
+ if(location.hash.startsWith('#atelier-'))try{history.replaceState(null,'','#'+chosen)}catch{}
+ cleanupLab();$('lab').replaceChildren();
  $('count').textContent=items.length+' fiche'+(items.length!==1?'s':'')+' · '+papers.length+' référence'+(papers.length!==1?'s':'');
  $('ris').disabled=!papers.length;$('reader').hidden=view!==0||!items.length;$('other').hidden=!$('reader').hidden;
  $('ris').textContent='↓ Exporter en RIS';
@@ -183,5 +243,13 @@ $('ris').onclick=()=>{
  const data=papers.map(z=>['TY  - JOUR','TI  - '+z.t,...z.a.map(a=>'AU  - '+a),'PY  - '+z.y,'JO  - '+z.j,...(z.d?['DO  - '+z.d]:[]),'UR  - https://pubmed.ncbi.nlm.nih.gov/'+z.id+'/','ER  - '].join('\r\n')).join('\r\n\r\n');
  link.href=URL.createObjectURL(new Blob([data+'\r\n'],{type:'text/plain;charset=utf-8'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
 };
-theme();render()
+theme();if(!routeLab())render();
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+ navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const ready=()=>{$('offline').textContent='Atlas disponible hors connexion'};if(navigator.serviceWorker.controller)ready();else navigator.serviceWorker.addEventListener('controllerchange',ready,{once:true})}).catch(()=>{$('offline').textContent='Mode hors connexion indisponible'})
+}
+window.addEventListener('beforeinstallprompt',event=>{
+ event.preventDefault();$('install').hidden=false;
+ $('install').onclick=async()=>{await event.prompt();$('install').hidden=true}
+});
+window.addEventListener('appinstalled',()=>{$('install').hidden=true});
 </script></body></html>

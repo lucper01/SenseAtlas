@@ -1,22 +1,44 @@
-# SenseAtlas
+# SenseAtlas 4.0
 
-Atlas francophone de psychologie expérimentale. Le volume 03 comprend 72 fiches et 330 références distinctes. Ouvrir index.html dans le même dossier que cards.js et refs.js.
+Atlas francophone de psychologie expérimentale, de psychophysique et de neurosciences sensorielles. Le volume 04 réunit 76 fiches et 334 références distinctes. Les quatre nouvelles fiches traitent de la mémoire du cadrage, de la profondeur de champ, des potentiels évoqués olfactifs et de la variabilité de l’effet McGurk.
 
-- **Explorer** permet de combiner recherche bibliographique, modalités sensorielles, dimension perceptive et édition. Les fiches sont imprimables et partageables par leur fragment URL après sélection.
-- **Comparer** rapproche jusqu’à trois protocoles avec leurs résultats, limites et sources principales. L’export RIS de cette vue reprend les références de toutes les fiches épinglées.
-- **Chronologie** classe les fiches par année de publication de la source principale.
-- **Bibliographie** présente les notices de la sélection, exportables en RIS. Les noms d’auteurs et les champs bibliographiques sont à vérifier dans le logiciel de gestion de références avant citation.
+## Utilisation
 
-Le thème, les favoris et le comparateur sont conservés dans le navigateur si le stockage local est disponible. La sélection des publications est narrative. Les synthèses reposent principalement sur les résumés PubMed et les lectures complémentaires sont indexées par thème. Le corpus ne constitue pas une revue systématique.
+Ouvrir index.html après extraction de l’archive complète. Un hébergement HTTPS ou localhost permet également la mise en cache hors connexion. Attendre la mention « Atlas disponible hors connexion » dans le pied de page. Le bouton Installer apparaît si le navigateur propose l’installation. Sur iOS, utiliser le menu de partage pour ajouter la page à l’écran d’accueil. Les articles externes nécessitent une connexion.
+
+La recherche combine texte, auteurs, DOI, PMID, sens, dimension et édition. Les fiches s’ouvrent directement par leur numéro dans le lien, par exemple `#7`. La comparaison accepte jusqu’à trois fiches. La chronologie utilise l’année de la référence principale. La bibliographie et le fichier RIS suivent les filtres actifs ou la sélection du comparateur.
 
 ## Ateliers
 
-Conserver également lab.js à côté de index.html. Les ateliers ont leur propre sélection, indépendante des filtres bibliographiques.
+- **BrainTime** situe 14 mesures avec leurs sources, unités et conditions. Le curseur modifie la borne supérieure de l’échelle. Les observations proviennent de tâches distinctes.
+- **Perceptarium** rassemble dix démonstrations. Sélectionner une tâche, lire la consigne et choisir un essai libre ou une série. Le lien dans la barre d’adresse permet de partager la tâche, par exemple `#atelier-1-7` pour la mémoire du cadre.
+- **Replicability** distingue une réplication préenregistrée de cinq rapprochements méthodologiques, tests de généralisation ou lectures critiques.
+- **ScienceTree** organise les fiches en dix branches thématiques. L’ordre chronologique ne permet pas de déduire une influence directe entre publications.
+- **OpenExperiment** permet de télécharger le HTML autonome de chaque démonstration et ses paramètres en JSON. Le fichier HTML fonctionne seul. Les propositions de protocoles passent par les issues GitHub.
 
-- **BrainTime** situe quatre mesures temporelles et précise leur origine expérimentale.
-- **Perceptarium** propose trois tâches pédagogiques avec paramètres et export CSV local. Les essais sont effacés en quittant la tâche.
-- **Replicability** compare deux études sur le prénom et propose un exemple de généralisation interculturelle.
-- **ScienceTree** organise trois parcours thématiques par année de publication. Les liens ne représentent pas des citations vérifiées.
-- **OpenExperiment** exporte les trois démonstrations en HTML autonome et permet de proposer des protocoles via les issues GitHub.
+## Données et interprétation
 
-Chaque fichier autonome contient le code de la tâche et la référence principale. Les essais ne reproduisent pas à l’identique les protocoles publiés. Le navigateur ne garantit pas la synchronisation physique des stimuli.
+Les réponses restent dans l’onglet et sont perdues au rechargement. Exporter le CSV avant de quitter. Les favoris, le thème et le comparateur utilisent le stockage local si disponible. Les séries présentent chaque condition une fois par bloc, dans un ordre aléatoire, pour un ou trois blocs. L’arrêt abandonne l’essai en cours et conserve les réponses déjà enregistrées.
+
+Chaque ligne du CSV contient la fiche, le numéro d’essai, la série (0 en mode libre), le paramètre manipulé, le stimulus ou la cible, la réponse, l’indicateur du bilan, le délai de réponse en ms et la version. Le délai démarre quand les choix sont disponibles. Pour le suivi multiple, il se termine au dernier choix. Les indices des objets commencent à 0, les positions de la grille à 1. Les listes sont séparées par un trait de soulignement.
+
+| Tâche | Indicateur valant 1 |
+| --- | --- |
+| Vision périphérique | Lettre médiane identifiée |
+| Mémoire du cadre | Vue identique jugée plus serrée |
+| Silence dans le bruit | Interruption rapportée |
+| Simultanéité | Réponse « Ensemble » |
+| Double flash | Deux flashs rapportés |
+| Changement | Case correcte |
+| Flux auditifs | Deux flux rapportés |
+| Bouba et Kiki | Forme arrondie choisie |
+| Objets en mouvement | Ensemble exact des cibles |
+| Contraste | Orientation correcte |
+
+Pour le cadrage, le stimulus code le rapport de zoom du test au premier dessin, la position horizontale de la maison et la teinte du toit. Un rapport différent de 1 laisse l’indicateur vide. Le bilan ne porte que sur les vues identiques. Les séries de cette tâche présentent des vues identiques. En mode libre, le cadrage peut varier.
+
+Les démonstrations sont des adaptations pédagogiques. L’affichage, la synchronisation audiovisuelle et les niveaux physiques des signaux ne sont pas calibrés. Le corpus résulte d’une sélection narrative, principalement à partir des résumés PubMed. Les lectures complémentaires ne sont pas toutes des réplications. Vérifier les métadonnées importées avant citation.
+
+## Vérification
+
+Exécuter `node check.cjs` pour contrôler les identifiants, les liens entre modules et les références. Lors d’une mise à jour des fichiers déployés, modifier la version du cache dans sw.js.

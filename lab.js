@@ -1,148 +1,121 @@
 const modules=[
- ['BrainTime','Temps et EEG'],['Perceptarium','Expériences interactives'],
- ['Replicability','Résultats et réplications'],['ScienceTree','Filiations scientifiques'],
- ['OpenExperiment','Protocoles à emporter']
+ ['BrainTime','Repères temporels'],['Perceptarium','Démonstrations'],
+ ['Replicability','Lecture critique'],['ScienceTree','Arbre des études'],
+ ['OpenExperiment','Protocoles hors ligne']
 ];
-const demos=[49,42,10];
 const times=[
- [2,60,'Décalage entre deux odeurs','Intervalle entre les débuts de diffusion de A et B. La discrimination a été observée au niveau du groupe.'],
- [16,100,'Double flash · fenêtre approximative','Étendue temporelle estimée de l’interaction entre bips et flash dans la seconde expérience.'],
- [12,350,'P1 olfactif · pic positif','Latence approximative après le début du stimulus odorant de 500 ms.'],
- [12,700,'P2 olfactif · pic positif','Deuxième pic positif du même protocole. Les noms des composantes suivent les auteurs.']
+ [9,4.19,'Seuil','Silence dans le bruit','Seuil moyen au test Gaps-in-Noise chez 100 jeunes adultes.'],
+ [68,40,'Seuil','Ordre son et toucher','Différence juste perceptible approximative chez les observateurs expérimentés.'],
+ [2,60,'Décalage','Ordre de deux odeurs','Intervalle entre les débuts de diffusion de A et B. La discrimination a été observée au niveau du groupe.'],
+ [68,80,'Seuil','Ordre son et toucher','Estimation chez les novices dans la même étude.'],
+ [16,100,'Fenêtre','Double flash','Étendue temporelle approximative de l’interaction entre bips et flash dans la seconde expérience.'],
+ [57,100,'Durée','Stimulation odorante','La plus courte des trois expositions, avec 200 et 300 ms.'],
+ [20,180,'Fenêtre','Clignement attentionnel','Début approximatif de la baisse de détection de la sonde après la cible.'],
+ [20,270,'Durée','Clignement attentionnel','Durée approximative de la baisse de détection, à distinguer du délai avant son apparition.'],
+ [12,300,'Durée','EEG et odeurs','Condition courte de présentation des mélanges.'],
+ [75,350,'Pic EEG','P1 olfactif','Latence approximative après le début du stimulus. Une origine trigéminale est possible.'],
+ [37,400,'Durée','Bisection temporelle','Centre de la gamme courte de durées dans la tâche de catégorisation.'],
+ [12,500,'Durée','EEG et odeurs','Condition longue de présentation des mélanges.'],
+ [75,700,'Pic EEG','P2 olfactif','Deuxième pic positif du protocole de Harada et ses collègues.'],
+ [37,2000,'Durée','Bisection temporelle','Centre de la gamme longue. Le sens de l’effet variait avec la gamme.']
 ];
-const branches=[
- ['Échantillonnage olfactif',[40,'Identifier une odeur'],[57,'Faire varier la durée et la concentration'],[12,'Relier intensité perçue et EEG'],[2,'Distinguer deux ordres de présentation']],
- ['Plasticité audiovisuelle',[16,'Compter les flashs'],[45,'Déplacer la simultanéité subjective'],[10,'Comparer les âges'],[41,'Tester le transfert après entraînement']],
- ['Attention visuelle',[55,'Suivre plusieurs cibles'],[20,'Détecter une seconde cible'],[42,'Repérer une modification']]
+const dossiers=[
+ [54,'Écoute dichotique','Réplication préenregistrée',32833466,'Röer et Cowan ont observé que 29 % des participants avaient remarqué leur prénom. Les erreurs de répétition augmentaient ensuite chez ces participants. Les mots inattendus ne produisaient pas le même effet.','Les deux proportions proviennent de groupes distincts. L’écart descriptif ne constitue pas un test de différence.'],
+ [7,'Cadrage','Généralisation à de nouvelles images',31983637,cardText(73),'L’effet dépend de la sélection des images. La profondeur de champ est une autre variable à examiner.',[73,74]],
+ [16,'Double flash','Résistance à l’entraînement',19340570,'Rosenthal et ses collègues ont fourni un retour sur les réponses. L’illusion persistait généralement. Une réduction a été observée lorsque la récompense monétaire dépendait de la précision.','L’incitation peut aussi modifier la stratégie de réponse. Cette étude teste une condition de modulation.'],
+ [49,'Bouba et Kiki','Généralisation interculturelle',27230754,'Chen et ses collègues décrivent à la fois des convergences et des différences culturelles dans les associations entre formes et sons.','Comparer les langues, les formes et les sons étudiés avant de conclure à l’universalité de l’association.'],
+ [76,'McGurk','Mise en perspective par une revue',31264597,cardText(25),'La variabilité interindividuelle et les différences entre parole congruente et incongruente limitent la généralisation à la parole naturelle.',[25]],
+ [57,'Durée des odeurs','Comparaison de protocoles EEG',31091853,cardText(12),'Les concentrations, les mélanges, les durées et les composantes étudiées diffèrent. Comparer les protocoles avant de rapprocher les amplitudes.',[12]]
 ];
-for(const b of branches)b.splice(1,b.length-1,...b.slice(1).sort((a,b)=>refs[a[0]][0].y-refs[b[0]][0].y));
-let mode=1,demo=49,tree=0,evidence=54;
+function cardText(i){return cards.find(c=>c[0]===i)[5]}
+const branches=[...new Set(cards.map(c=>c[2]))].map(axis=>[axis,cards.filter(c=>c[2]===axis).sort((a,b)=>refs[a[0]][0].y-refs[b[0]][0].y)]);
+let mode=1,demo=7,tree=0,evidence=0,focusStudy=null,measure='',ceiling=2000;
+function dossierFor(i){return dossiers.findIndex(d=>d[0]===i||d[6]?.includes(i))}
 function labLinks(i){
- const links=[times.some(t=>t[0]===i),demos.includes(i),[49,54].includes(i),branches.some(b=>b.slice(1).some(t=>t[0]===i)),demos.includes(i)];
- return links.some(Boolean)?'<div class="actions"><small>Ateliers</small>'+modules.map(([name],k)=>links[k]?'<button onclick="enterLab('+k+','+i+')">'+name+' ↗</button>':'').join('')+'</div>':''
+ const links=[times.some(t=>t[0]===i),demos.includes(i),dossierFor(i)>=0,true,demos.includes(i)];
+ return '<div class="actions"><small>Ateliers</small>'+modules.map(([name],k)=>links[k]?'<button onclick="enterLab('+k+','+i+')">'+name+' ↗</button>':'').join('')+'</div>'
 }
 function enterLab(k,i){
- mode=k;view=4;
+ mode=k;view=4;focusStudy=i??null;
  if(demos.includes(i))demo=i;
  if(i!==undefined){
-  if(k===2)evidence=i;
-  if(k===3)tree=branches.findIndex(b=>b.slice(1).some(t=>t[0]===i))
+  if(k===0){measure='';ceiling=2000}
+  if(k===2)evidence=dossierFor(i);
+  if(k===3)tree=branches.findIndex(b=>b[0]===card(i)[2])
  }
  render();$('lab').scrollIntoView()
 }
 function read(i){return '<button onclick="openCard('+i+')">Fiche · '+card(i)[3]+' ↗</button>'}
 function choices(rows,selected,action){
- return '<div class="actions">'+rows.map(([i,title])=>'<button aria-pressed="'+(i===selected)+'" onclick="'+action+'='+i+';showLab()">'+title+'</button>').join('')+'</div>'
+ return '<div class="actions">'+rows.map(([i,title])=>'<button aria-pressed="'+(i===selected)+'" onclick="'+action+'='+i+';focusStudy=null;showLab()">'+title+'</button>').join('')+'</div>'
 }
+function cleanupLab(){$('stage')?.cleanup?.()}
 function showLab(){
- $('lab').innerHTML='<div id="modules">'+modules.map(([name,desc],k)=>'<button aria-pressed="'+(k===mode)+'" onclick="enterLab('+k+')">'+name+'<span>'+desc+'</span></button>').join('')+'</div><div class="box" id="panel"></div>';
+ cleanupLab();
+ try{history.replaceState(null,'','#atelier-'+mode+'-'+[0,demo,evidence,tree,demo][mode])}catch{}
+ $('lab').innerHTML='<div id="modules">'+modules.map(([name,desc],k)=>'<button aria-pressed="'+(k===mode)+'" onclick="enterLab('+k+')">'+glyph(k)+'<span>0'+(k+1)+'</span>'+name+'<span>'+desc+'</span></button>').join('')+'</div><div class="box" id="panel"></div>';
  const panel=$('panel');
  if(mode===0){
-  panel.innerHTML='<small>01 / Repères expérimentaux</small><h2>Que mesure-t-on en millisecondes ?</h2><p>Déplacez le curseur pour situer les mesures. Chaque ligne part de sa propre origine expérimentale. Un décalage physique, une fenêtre perceptive et un pic EEG ne constituent pas les étapes successives d’une même réponse.</p><label>Afficher jusqu’à <output id="ms"></output> ms<br><input id="clock" type="range" min="0" max="800" value="800" step="10"></label><div class="row meta"><span>0</span><span>400</span><span>800 ms</span></div><div id="marks"></div><p class="meta">Les deux pics proviennent de <a href="https://pubmed.ncbi.nlm.nih.gov/14560819/">Harada et al. (2003)</a>. La fiche EEG associée présente une autre étude. Une latence de pic ne date pas la prise de conscience.</p>';
-  const move=()=>{$('ms').value=$('clock').value;$('marks').innerHTML=times.map(([i,t,name,desc])=>'<div class="track"><b style="width:'+t/8+'%;opacity:'+(t<=+$('clock').value?1:.18)+'"></b></div>'+(t<=+$('clock').value?'<details><summary>'+t+' ms · '+name+'</summary><p>'+desc+'</p>'+read(i)+'</details>':'')).join('')};
-  $('clock').oninput=move;move();return
+  panel.innerHTML=`<h2>À l’échelle de la milliseconde</h2><p>Chaque barre part de l’origine définie dans son étude. Les pics EEG, les durées physiques et les seuils perceptifs mesurent des phénomènes différents.</p>
+  <div class="actions"><select id="measure" aria-label="Type de mesure"><option value="">Toutes les mesures</option>${[...new Set(times.map(t=>t[2]))].map(t=>'<option>'+t+'</option>').join('')}</select>
+  <label>Jusqu’à <output id="ms"></output> ms<br><input id="clock" type="range" min="5" max="2000" step="5"></label><button id="allTimes">Tout afficher</button></div><div id="marks"></div>`;
+  $('measure').value=measure;$('clock').value=ceiling;
+  function move(){
+   measure=$('measure').value;ceiling=+$('clock').value;$('ms').value=ceiling;
+   $('marks').innerHTML=times.filter(t=>t[1]<=ceiling&&(!measure||measure===t[2])).map(([i,t,type,name,desc])=>`<details ${focusStudy===i?'open':''}><summary><strong>${t.toLocaleString('fr')} ms</strong> · ${name} <span class="meta"> / ${type}</span></summary><p>${desc}</p>${read(i)}${citation(source(card(i)))}</details><div class="track"><b style="width:${100*t/ceiling}%"></b></div>`).join('')||'Aucune mesure sous cette limite. Augmentez la durée.'
+  }
+  $('allTimes').onclick=()=>{$('measure').value='';$('clock').value=2000;move()};$('clock').oninput=$('measure').onchange=move;move();return
  }
  if(mode===2){
-  const z=refs[evidence].find(r=>r.id===(evidence===54?'32833466':'27230754'));
-  panel.innerHTML='<small>03 / Lecture critique</small><h2>Le résultat se retrouve-t-il ?</h2>'+choices([[54,'Écoute dichotique'],[49,'Bouba et Kiki']],evidence,'evidence')+'<h3>Étude de départ</h3><p>'+card(evidence)[5]+'</p>'+citation(source(card(evidence)))+
-  (evidence===54?'<h3>Réplication préenregistrée et extension</h3><p>Röer et Cowan rapportent que 29 % des participants ont remarqué leur prénom. Les erreurs de répétition augmentaient ensuite chez ceux qui l’avaient détecté. Les mots inattendus ne produisaient pas le même effet.</p>'+[34.6,29].map((v,k)=>'<b>'+(k?2021:1995)+' · '+v.toLocaleString('fr')+' %</b><div class="track"><b style="width:'+v+'%"></b></div>').join('')+'<p>Les deux proportions décrivent des échantillons distincts. Leur écart ne permet pas de conclure à une différence statistique.</p>':'<h3>Généralisation interculturelle</h3><p>Chen et ses collègues ont examiné les variations culturelles de ces associations. Pour comparer les études, distinguez les langues des participants, les sons et les formes utilisés. Ce rapprochement thématique ne constitue pas une réplication directe.</p>')+citation(z)+read(evidence);return
+  const [i,title,kind,pmid,result,limit,related=[]]=dossiers[evidence];
+  const z=allPapers.find(r=>r.id===String(pmid));
+  panel.innerHTML='<h2>Le résultat se retrouve-t-il ?</h2>'+choices(dossiers.map((d,k)=>[k,d[1]]),evidence,'evidence')+
+  '<div class="grid"><div><small>Étude de départ</small><h3>'+card(i)[3]+'</h3><p>'+cardText(i)+'</p>'+citation(source(card(i)))+'</div><div><small>Lecture croisée</small><h3>'+kind+'</h3><p>'+result+'</p>'+citation(z)+'</div></div>'+
+  (i===54?[34.6,29].map((v,k)=>'<b>'+(k?2021:1995)+' · '+v.toLocaleString('fr')+' %</b><div class="track"><b style="width:'+v+'%"></b></div>').join(''):'')+
+  '<div class="limit">'+limit+'</div><div class="actions">'+[i,...related].map(read).join('')+'</div><p class="meta">Sélection narrative. Seul le dossier d’écoute dichotique présente ici une réplication préenregistrée. Aucune estimation combinée des effets.</p>';return
  }
  if(mode===3){
-  const lineage='<h3>Écoute sélective · réplication documentée</h3><div class="branch">'+citation(refs[54][0])+'<p>↓ Reprise du paradigme avec ajout de mots inattendus</p>'+citation(refs[54][2])+'<button onclick="enterLab(2,54)">Comparer les résultats ↗</button></div>';
-  panel.innerHTML='<small>04 / Arbre des questions</small><h2>Comment évoluent les paradigmes ?</h2><p>Les branches regroupent les études par question, puis par date de publication. Dans ces trois parcours, les traits indiquent une proximité thématique. </p>'+choices(branches.map((b,k)=>[k,b[0]]),tree,'tree')+branches[tree].slice(1).map(([i,title])=>'<div class="branch"><button aria-expanded="false" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden;this.setAttribute(\'aria-expanded\',!this.nextElementSibling.hidden)">'+source(card(i)).y+' · '+title+' ▾</button><div hidden><p>'+card(i)[5]+'</p>'+read(i)+citation(source(card(i)))+'</div></div>').join('')+lineage;return
+  const studies=branches[tree][1];
+  panel.innerHTML='<h2>Arbre des études</h2><p>Explorez les '+cards.length+' fiches par question puis par année. Les ramifications indiquent des liens thématiques. Les filiations documentées sont précisées dans les dossiers de lecture critique.</p>'+choices(branches.map(([title,list],k)=>[k,title+' · '+list.length]),tree,'tree')+
+   '<h3>'+branches[tree][0]+'</h3>'+studies.map(c=>{
+    const i=c[0],z=source(c);
+    return '<details class="branch" '+(focusStudy===i?'open':'')+'><summary>'+z.y+' · '+c[3]+'</summary><p>'+c[4]+'</p><p>'+c[5]+'</p><div class="actions">'+read(i)+(dossierFor(i)>=0?'<button onclick="enterLab(2,'+i+')">Lecture critique ↗</button>':'')+'</div>'+citation(z)+'<details><summary>Autres études de la même modalité</summary><div class="actions">'+(cards.filter(a=>a[0]!==i&&a[1]===c[1]).map(a=>read(a[0])).join('')||'Aucune autre étude pour cette combinaison de modalités.')+'</div></details></details>'
+   }).join('');return
  }
- panel.innerHTML=(mode===1?'<small>02 / Perceptarium</small><h2>À vous de jouer</h2>':'<small>05 / OpenExperiment</small><h2>Emporter un protocole</h2>')+choices(demos.map(i=>[i,card(i)[3]]),demo,'demo')+'<div id="stage"></div>';
- if(mode===1)runDemo($('stage'),demo);
- else{
-  $('stage').innerHTML='<p>Chaque fichier HTML contient la tâche, les réglages, la référence et un export CSV des essais. Ouvrez-le hors ligne dans un navigateur. Les réponses restent en mémoire jusqu’au changement de tâche ou à la fermeture.</p><p>'+protocols[demo]+'</p><div class="actions"><button class="solid" id="download">↓ Télécharger le protocole HTML</button><button onclick="enterLab(1)">Essayer ici</button></div><a href="https://github.com/lucper01/SenseAtlas/issues/new?title=Proposition%20de%20protocole&body=Question%20%3A%0AParadigme%20%3A%0AVariables%20%3A%0ASources%20%3A%0ALicence%20%3A">Proposer un protocole sur GitHub ↗</a>';
-  $('download').onclick=()=>saveFile('SenseAtlas-'+demo+'.html','<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SenseAtlas · '+card(demo)[3]+'</title><style>'+document.querySelector('style').textContent+'</style><div id="lab"><h2>'+card(demo)[3]+'</h2><div id="stage"></div>'+citation(source(card(demo)))+'</div><script>const protocols='+JSON.stringify(protocols)+';'+saveFile.toString()+';('+runDemo.toString()+')(document.getElementById("stage"),'+demo+')</script></html>','text/html');
+ panel.innerHTML='<h2>'+(mode===1?'Expérimenter la perception':'Bibliothèque de protocoles')+'</h2>'+choices(demos.map(i=>[i,tasks[i][0]]),demo,'demo')+
+  '<div class="row"><small>'+labels(card(demo))+' / '+card(demo)[2]+'</small><button onclick="enterLab('+(mode===1?4:1)+','+demo+')">'+(mode===1?'Version hors ligne ↓':'Essayer ici ↗')+'</button></div><h3>'+card(demo)[3]+'</h3><div id="stage"></div>';
+ if(mode===1){
+  if(!sessions.has(demo))sessions.set(demo,{rows:[],block:0});
+  runDemo($('stage'),demo,tasks[demo],sessions.get(demo));
+  if(innerWidth<721)$('stage').scrollIntoView({block:'nearest'})
+ }else{
+  const [,label,key,values,guide,metric,limit]=tasks[demo];
+  $('stage').innerHTML=`<p>${guide}</p><div class="limit"><h4>${label}</h4>${values.join(' · ')}<h4>Mesure du bilan</h4>${metric}<p>${limit}</p></div>
+  <p>Le fichier HTML s’ouvre hors ligne avec un navigateur. Il contient le code, la référence et les exports CSV. Le JSON décrit les réglages.</p>
+  <div class="actions"><button class="solid" id="download">↓ Protocole HTML</button><button id="json">↓ Paramètres JSON</button></div>
+  <a href="https://github.com/lucper01/SenseAtlas/issues/new?title=Proposition%20de%20protocole&body=Question%20%3A%0AParadigme%20%3A%0AVariables%20%3A%0ASources%20%3A%0ALicence%20%3A">Proposer un protocole sur GitHub ↗</a>`;
+  $('json').onclick=()=>saveFile('SenseAtlas-'+demo+'.json',JSON.stringify({version:'4.0',id:demo,label,key,values,guide,metric,limit,reference:source(card(demo))},null,2),'application/json');
+  $('download').onclick=()=>saveFile('SenseAtlas-'+demo+'.html','<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SenseAtlas · '+card(demo)[3]+'</title><style>'+document.querySelector('style').textContent+'</style><div id="lab"><small>SenseAtlas / 4.0</small><h2>'+card(demo)[3]+'</h2><div id="stage"></div>'+citation(source(card(demo)))+'</div><script>'+saveFile.toString()+';('+runDemo.toString()+')(document.getElementById("stage"),'+demo+','+JSON.stringify(tasks[demo])+',{rows:[],block:0})</script></html>','text/html');
  }
  panel.insertAdjacentHTML('beforeend','<div class="actions">'+read(demo)+'</div>'+citation(source(card(demo))))
 }
-const protocols={
- 49:'Choisissez la forme qui évoque le mot affiché. La position des formes varie. Cette adaptation utilise des mots écrits et peut donc faire intervenir l’orthographe.',
- 42:'Deux scènes apparaissent successivement. Repérez le cercle qui change de taille dans la deuxième scène. Faites varier la durée de l’écran intermédiaire. Chaque scène dure environ 900 ms.',
- 10:'Réglez le volume à un niveau confortable. Un disque apparaît pendant 100 ms et un son de 600 Hz dure 60 ms. Jugez si leurs débuts coïncident. Un décalage positif programme le son après le disque. Les latences du matériel et du navigateur restent inconnues.'
-};
-function saveFile(name,data,type){
- const link=document.createElement('a');link.download=name;
- link.href=URL.createObjectURL(new Blob([data],{type}));link.click();
- setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+function glyph(i){
+ const paths=[
+  'M4 23H60 M14 16V30 M28 8V38 M43 16V30 M55 11V35',
+  'M32 5A18 18 0 1 1 31.9 5 M32 12A11 11 0 1 1 31.9 12 M32 20A3 3 0 1 1 31.9 20',
+  'M6 38V12H26V38Z M37 38V6H57V38Z M12 30V23 M20 30V18 M43 30V17 M51 30V12',
+  'M32 39V23H10V9 M32 23H54V9 M32 23V5 M6 9H14 M50 9H58 M28 5H36',
+  'M11 23V38H53V23 M32 4V29 M21 18L32 29 43 18'
+ ];
+ return '<svg class="glyph" viewBox="0 0 64 46" aria-hidden="true"><path d="'+paths[i]+'" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 }
-function runDemo(root,id){
- const rows=[],get=s=>root.querySelector(s);
- const config=id===49?['Mot',['Bouba','Kiki']]:id===42?['Intervalle (ms)',[200,0,500]]:['Décalage (ms)',[0,-300,-150,-50,50,150,300]];
- root.innerHTML='<p>'+protocols[id]+'</p><p class="meta">Démonstration pédagogique. Les durées sont programmées et les réponses sont locales. Exportez-les avant de quitter cette tâche.</p><div class="actions"><label>'+config[0]+' <select>'+config[1].map(x=>'<option>'+x+'</option>').join('')+'</select></label><button class="solid" id="start">Lancer un essai</button></div><div id="field" style="max-width:480px;margin:auto;text-align:center"></div><p role="status"></p><div class="actions"><button disabled id="csv">↓ CSV (0)</button><button id="empty">Effacer les essais</button></div>';
- const start=get('#start'),csv=get('#csv'),status=get('[role=status]'),field=get('#field'),select=get('select');
- function update(){csv.disabled=!rows.length;csv.textContent='↓ CSV ('+rows.length+')'}
- get('#empty').onclick=()=>{rows.length=0;status.textContent='';update()};
- csv.onclick=()=>saveFile('essais-'+id+'.csv','fiche,essai,parametre,valeur,cible,reponse\r\n'+rows.join('\r\n'),'text/csv');
- start.onclick=async()=>{
-  const value=select.value;
-  start.scrollIntoView({block:'center'});
-  start.disabled=select.disabled=get('#empty').disabled=true;
-  field.replaceChildren();status.textContent='';
-  const unlock=()=>{start.disabled=select.disabled=get('#empty').disabled=false};
-  function record(target,response,message){
-   rows.push([id,rows.length+1,({49:'mot',42:'intervalle_ms',10:'soa_ms'})[id],value,target,response].join(','));
-   field.replaceChildren();status.textContent=message;update();unlock()
-  }
-  function button(label,markup,fn){
-   const b=document.createElement('button');b.setAttribute('aria-label',label);
-   b.innerHTML=markup;b.onclick=fn;field.append(b);return b
-  }
-  if(id===49){
-   field.innerHTML='<h3>'+value+'</h3>';
-   const shapes=['ronde','anguleuse'];if(Math.random()<.5)shapes.reverse();
-   shapes.forEach((shape,k)=>{
-    const points=Array.from({length:180},(_,j)=>{
-     const a=j*Math.PI/90,r=shape==='ronde'?35+6*Math.cos(5*a):21+24*Math.abs((j%20)/10-1);
-     return [50+r*Math.cos(a),50+r*Math.sin(a)].join(',')
-    }).join(' ');
-    button(shape,'<svg viewBox="0 0 100 100"><polygon points="'+points+'" fill="currentColor"/></svg>',()=>record(shapes[0]+'_gauche',shape,value+' · forme '+shape+'. L’association Bouba et forme arrondie, Kiki et forme anguleuse est fréquente au niveau collectif. Un choix individuel peut varier.')).style.width='46%'
-   });return
-  }
-  if(id===42){
-   const target=Math.floor(Math.random()*12),sizes=Array.from({length:12},()=>Math.random()<.5?28:58);
-   const draw=second=>{
-    field.replaceChildren();
-    sizes.forEach((size,k)=>{
-     if(second&&k===target)size=86-size;
-     const b=button('Position '+(k+1),'<svg viewBox="0 0 128 128"><circle cx="64" cy="64" r="'+size+'" fill="currentColor"/></svg>',()=>record(target+1,k+1,(target===k?'Trouvé ! ':'Le changement était en position '+(target+1)+'. ')+'Un écran intermédiaire peut compliquer la localisation du changement. Comparez plusieurs essais.'));
-     b.style.cssText='width:25%;padding:5px;border:0';b.disabled=true
-    })
-   };
-   draw(false);
-   const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-   await pause(900);field.style.visibility='hidden';
-   if(+value)await pause(+value);
-   draw(true);field.style.visibility='visible';await pause(900);
-   field.querySelectorAll('button').forEach((b,k)=>{b.disabled=false;b.textContent=k+1;b.style.aspectRatio='1'});
-   status.textContent='Sélectionnez la position qui a changé.';return
-  }
-  let ctx;
-  try{
-   ctx=new AudioContext();await ctx.resume();
-   if(!root.isConnected)return;
-   const osc=ctx.createOscillator(),gain=ctx.createGain();
-   osc.frequency.value=600;osc.connect(gain);gain.connect(ctx.destination);
-   field.innerHTML='<div style="height:140px;display:grid;place-items:center"><div style="width:60px;height:60px;background:var(--ink);border-radius:50%;visibility:hidden"></div></div>';
-   const disk=field.firstChild.firstChild;
-   const visual=ctx.currentTime+.65,audio=visual+Number(value)/1000;
-   gain.gain.setValueAtTime(0,audio);gain.gain.linearRampToValueAtTime(.055,audio+.005);gain.gain.setValueAtTime(.055,audio+.055);gain.gain.linearRampToValueAtTime(0,audio+.06);
-   osc.start(audio);osc.stop(audio+.06);
-   await new Promise(resolve=>{
-    function frame(){
-     if(!root.isConnected||document.hidden){resolve();return}
-     const t=ctx.currentTime-visual;
-     disk.style.visibility=t>=0&&t<.1?'visible':'hidden';
-     if(t<.5)requestAnimationFrame(frame);else resolve()
-    }
-    frame()
-   });
-   field.replaceChildren();
-   for(const answer of ['Ensemble','Décalés'])button(answer,answer,()=>record(value,answer,'Réponse « '+answer+' ». Décalage programmé de '+value+' ms. Comparez les deux ordres de présentation.'));
-  }catch{status.textContent='Son indisponible. Autorisez la lecture audio ou essayez un autre navigateur.';unlock()}
-  finally{if(ctx)ctx.close()}
- }
+function routeLab(){
+ const match=location.hash.match(/^#atelier-([0-4])-(\d+)$/);
+ if(!match)return false;
+ const k=+match[1],v=+match[2];
+ if((k===1||k===4)&&!demos.includes(v)||k===2&&!dossiers[v]||k===3&&!branches[v])return false;
+ if(k===1||k===4)demo=v;
+ if(k===2)evidence=v;
+ if(k===3)tree=v;
+ enterLab(k);return true
 }
