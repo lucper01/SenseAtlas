@@ -43,11 +43,17 @@ function enterLab(k,i){
   if(k===2)evidence=dossierFor(i);
   if(k===3)tree=branches.findIndex(b=>b[0]===card(i)[2])
  }
- render();$('lab').scrollIntoView()
+ render();
+ const target=i===undefined?null:(k===3||k===0?$('panel').querySelector('details[open]'):$('stage')||$('panel').querySelector('.grid'));
+ (target||$('lab')).scrollIntoView({block:'start'})
 }
 function read(i){return '<button onclick="openCard('+i+')">Fiche · '+card(i)[3]+' ↗</button>'}
 function choices(rows,selected,action){
- return '<div class="actions">'+rows.map(([i,title])=>'<button aria-pressed="'+(i===selected)+'" onclick="'+action+'='+i+';focusStudy=null;showLab()">'+title+'</button>').join('')+'</div>'
+ return '<div class="actions">'+rows.map(([i,title])=>'<button aria-pressed="'+(i===selected)+'" onclick="'+action+'='+i+';focusStudy=null;showLab();revealSelection()">'+title+'</button>').join('')+'</div>'
+}
+function revealSelection(){
+ const target=$('stage')||$('panel').querySelector('.grid,.branch');
+ if(target&&innerWidth<=720)target.scrollIntoView({block:'start'})
 }
 function cleanupLab(){$('stage')?.cleanup?.()}
 function showLab(){
@@ -87,15 +93,15 @@ function showLab(){
  if(mode===1){
   if(!sessions.has(demo))sessions.set(demo,{rows:[],block:0});
   runDemo($('stage'),demo,tasks[demo],sessions.get(demo));
-  if(innerWidth<721)$('stage').scrollIntoView({block:'nearest'})
+
  }else{
   const [,label,key,values,guide,metric,limit]=tasks[demo];
   $('stage').innerHTML=`<p>${guide}</p><div class="limit"><h4>${label}</h4>${values.join(' · ')}<h4>Mesure du bilan</h4>${metric}<p>${limit}</p></div>
   <p>Le fichier HTML s’ouvre hors ligne avec un navigateur. Il contient le code, la référence et les exports CSV. Le JSON décrit les réglages.</p>
   <div class="actions"><button class="solid" id="download">↓ Protocole HTML</button><button id="json">↓ Paramètres JSON</button></div>
   <a href="https://github.com/lucper01/SenseAtlas/issues/new?title=Proposition%20de%20protocole&body=Question%20%3A%0AParadigme%20%3A%0AVariables%20%3A%0ASources%20%3A%0ALicence%20%3A">Proposer un protocole sur GitHub ↗</a>`;
-  $('json').onclick=()=>saveFile('SenseAtlas-'+demo+'.json',JSON.stringify({version:'4.0',id:demo,label,key,values,guide,metric,limit,reference:source(card(demo))},null,2),'application/json');
-  $('download').onclick=()=>saveFile('SenseAtlas-'+demo+'.html','<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SenseAtlas · '+card(demo)[3]+'</title><style>'+document.querySelector('style').textContent+'</style><div id="lab"><small>SenseAtlas / 4.0</small><h2>'+card(demo)[3]+'</h2><div id="stage"></div>'+citation(source(card(demo)))+'</div><script>'+saveFile.toString()+';('+runDemo.toString()+')(document.getElementById("stage"),'+demo+','+JSON.stringify(tasks[demo])+',{rows:[],block:0})</script></html>','text/html');
+  $('json').onclick=()=>saveFile('SenseAtlas-'+demo+'.json',JSON.stringify({version:'4.0.1',id:demo,label,key,values,guide,metric,limit,reference:source(card(demo))},null,2),'application/json');
+  $('download').onclick=()=>saveFile('SenseAtlas-'+demo+'.html','<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SenseAtlas · '+card(demo)[3]+'</title><style>'+document.querySelector('style').textContent+'</style><div id="lab"><small>SenseAtlas / 4.0.1</small><h2>'+card(demo)[3]+'</h2><div id="stage"></div>'+citation(source(card(demo)))+'</div><script>'+saveFile.toString()+';('+runDemo.toString()+')(document.getElementById("stage"),'+demo+','+JSON.stringify(tasks[demo])+',{rows:[],block:0})</script></html>','text/html');
  }
  panel.insertAdjacentHTML('beforeend','<div class="actions">'+read(demo)+'</div>'+citation(source(card(demo))))
 }

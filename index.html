@@ -149,6 +149,31 @@ footer{margin:24px 0 38px}.mobile,[hidden]{display:none!important}
  #panel>.actions:first-of-type button{padding:5px;font-size:12px}
  #lab #field:not(:empty){scroll-margin-top:94px}
 }
+html:has(#trial[open]){overflow:hidden}
+#trial{padding:14px;width:min(96vw,600px);max-width:96vw;max-height:96dvh;background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:14px;overflow:auto;overscroll-behavior:contain}
+#trial::backdrop{background:rgba(7,25,20,.78)}
+#trial .row{flex-wrap:nowrap}
+#trial button{touch-action:manipulation}
+#lab #trial #field{width:100%;height:min(56vh,370px);height:min(56dvh,370px);min-height:180px;margin:10px auto;display:grid;place-items:center;grid-template-columns:100%;grid-template-rows:100%;text-align:center;overflow:hidden;background:var(--tint);border-radius:9px}
+#field .answers.cells{width:min(100%,85vh,560px);height:min(100%,62vw,370px);gap:3px}
+#field .answers.cells button{min-height:0;padding:0}
+#field .answers svg{max-height:32dvh;display:block}
+#field circle[role=button]{touch-action:manipulation}
+#field circle:focus-visible{outline:2px solid var(--accent)}
+#cue{min-height:48px;text-align:center;font:15px/1.45 system-ui}
+#cue button{margin-left:5px}
+#panel details[open],#stage,#panel .grid{scroll-margin-top:106px}
+#lab #clock{min-width:0;width:100%;min-height:38px;cursor:pointer}
+#lab #measure{width:100%}
+#lab #marks summary{overflow-wrap:anywhere}
+@media(max-height:490px){
+ #trial{padding:5px 10px}
+ #lab #trial #field{height:calc(96dvh - 118px);margin:4px auto;min-height:144px}
+ #trial .row button,#cue button{min-height:36px;padding:5px 12px}
+ #cue{min-height:36px}
+ #field .answers svg{max-height:22dvh}
+ #field h3{margin:2px}
+}
 </style></head>
 <body><header><span><svg width="35" height="35" viewBox="0 0 40 40" fill="none" stroke="currentColor"><circle cx="20" cy="20" r="18"/><ellipse cx="20" cy="20" rx="10" ry="18"/><ellipse cx="20" cy="20" rx="18" ry="10"/><circle cx="20" cy="20" r="5" fill="#b55031"/></svg>Sense<i>Atlas</i></span><div class="actions"><button id="install" hidden>Installer</button><button id="theme">Mode sombre</button><button id="starred" aria-pressed="false">☆ Favoris</button></div></header>
 <section><div><small>Psychophysique　 /　 Vol. 04</small><h1>Atlas de la <i>perception</i></h1><p id="total"></p><button class="link" onclick="enterLab(1)">10 expériences interactives ↗</button></div><svg id="plate" viewBox="0 0 420 230" aria-hidden="true"></svg></section>
@@ -231,7 +256,7 @@ function render(){
  $('sheet').innerHTML=sheet(card(chosen));picker($('list').classList.contains('opened'));
 }
 function clearFilters(){for(const id of ['sense','axis','edition','q'])$(id).value='';only=false}
-document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{view=i;render();if(i===4)$('lab').scrollIntoView();else if(scrollY>document.querySelector('section').offsetHeight)document.querySelector('.filters').scrollIntoView()});
+document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{if(view===4&&i===4){$('lab').scrollIntoView();return}view=i;render();if(i===4)$('lab').scrollIntoView();else if(scrollY>document.querySelector('section').offsetHeight)document.querySelector('.filters').scrollIntoView()});
 for(const k of ['sense','axis','edition','q'])$(k).oninput=()=>{render();$('list').scrollTop=0};
 $('clear').onclick=()=>{clearFilters();chosen=69;render();$('list').scrollTop=0};
 $('starred').onclick=()=>{only=!only;view=0;render()};
@@ -244,6 +269,10 @@ $('ris').onclick=()=>{
  link.href=URL.createObjectURL(new Blob([data+'\r\n'],{type:'text/plain;charset=utf-8'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
 };
 theme();if(!routeLab())render();
+window.addEventListener('hashchange',()=>{
+ if(routeLab())return;
+ if(/^#\d+$/.test(location.hash)&&card(+location.hash.slice(1)))openCard(+location.hash.slice(1))
+});;
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
  navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const ready=()=>{$('offline').textContent='Atlas disponible hors connexion'};if(navigator.serviceWorker.controller)ready();else navigator.serviceWorker.addEventListener('controllerchange',ready,{once:true})}).catch(()=>{$('offline').textContent='Mode hors connexion indisponible'})
 }

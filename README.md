@@ -1,4 +1,4 @@
-# SenseAtlas 4.0
+# SenseAtlas 4.0.1
 
 Atlas francophone de psychologie expérimentale, de psychophysique et de neurosciences sensorielles. Le volume 04 réunit 76 fiches et 334 références distinctes. Les quatre nouvelles fiches traitent de la mémoire du cadrage, de la profondeur de champ, des potentiels évoqués olfactifs et de la variabilité de l’effet McGurk.
 
@@ -18,9 +18,9 @@ La recherche combine texte, auteurs, DOI, PMID, sens, dimension et édition. Les
 
 ## Données et interprétation
 
-Les réponses restent dans l’onglet et sont perdues au rechargement. Exporter le CSV avant de quitter. Les favoris, le thème et le comparateur utilisent le stockage local si disponible. Les séries présentent chaque condition une fois par bloc, dans un ordre aléatoire, pour un ou trois blocs. L’arrêt abandonne l’essai en cours et conserve les réponses déjà enregistrées.
+Les réponses restent dans l’onglet et sont perdues au rechargement. Exporter le CSV avant de quitter. Les favoris, le thème et le comparateur utilisent le stockage local si disponible. Les séries présentent chaque condition une fois par bloc, dans un ordre aléatoire, pour un ou trois blocs. « Arrêter » interrompt l’essai sans le compter. La condition reste à présenter. « Terminer la série » abandonne les essais restants et conserve les réponses enregistrées. Les réglages et la progression sont conservés au changement d’atelier dans le même onglet. Pour les tâches auditives, le bouton « Tester le son » permet de vérifier la sortie avant de commencer.
 
-Chaque ligne du CSV contient la fiche, le numéro d’essai, la série (0 en mode libre), le paramètre manipulé, le stimulus ou la cible, la réponse, l’indicateur du bilan, le délai de réponse en ms et la version. Le délai démarre quand les choix sont disponibles. Pour le suivi multiple, il se termine au dernier choix. Les indices des objets commencent à 0, les positions de la grille à 1. Les listes sont séparées par un trait de soulignement.
+Chaque ligne du CSV contient la fiche, le numéro d’essai, la série (0 en mode libre), le paramètre manipulé, le stimulus ou la cible, la réponse, l’indicateur du bilan, le délai de réponse en ms et la version. Le délai démarre quand les choix sont disponibles. Pour le suivi multiple, il se termine à la validation du choix. Les indices des objets commencent à 0, les positions de la grille à 1. Les listes sont séparées par un trait de soulignement.
 
 | Tâche | Indicateur valant 1 |
 | --- | --- |
@@ -35,7 +35,7 @@ Chaque ligne du CSV contient la fiche, le numéro d’essai, la série (0 en mod
 | Objets en mouvement | Ensemble exact des cibles |
 | Contraste | Orientation correcte |
 
-Pour le cadrage, le stimulus code le rapport de zoom du test au premier dessin, la position horizontale de la maison et la teinte du toit. Un rapport différent de 1 laisse l’indicateur vide. Le bilan ne porte que sur les vues identiques. Les séries de cette tâche présentent des vues identiques. En mode libre, le cadrage peut varier.
+Pour le cadrage, le stimulus code le rapport de zoom du test au premier dessin, la position horizontale de la maison et la teinte du toit. Un rapport différent de 1 laisse l’indicateur vide. Le bilan ne porte que sur les vues identiques. Chaque bloc de trois essais présente les trois rapports (0,84, 1 et 1,16) dans un ordre aléatoire. Sur trois blocs, chaque rapport est associé une fois à chaque zoom initial. En essai libre, le rapport est tiré au hasard avec une probabilité de 50 % pour le cadrage identique.
 
 Les démonstrations sont des adaptations pédagogiques. L’affichage, la synchronisation audiovisuelle et les niveaux physiques des signaux ne sont pas calibrés. Le corpus résulte d’une sélection narrative, principalement à partir des résumés PubMed. Les lectures complémentaires ne sont pas toutes des réplications. Vérifier les métadonnées importées avant citation.
 

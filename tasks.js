@@ -3,8 +3,8 @@ const tasks={
  49:['Bouba et Kiki','Mot','mot',['Bouba','Kiki'],'Choisissez la forme qui évoque le mot affiché. La position des formes varie.','Proportion de formes arrondies','Les mots sont écrits. La forme des lettres peut participer à l’association observée.'],
  42:['Changement','Intervalle (ms)','intervalle_ms',[0,200,500],'Repérez le cercle dont la taille change entre deux grilles de 900 ms. Sélectionnez sa case après la seconde grille.','Localisations correctes','Le blanc intercalé peut rendre le changement moins saillant. La grille simplifie les scènes usuelles.'],
  10:['Simultanéité','Décalage (ms)','soa_ms',[-300,-150,-50,0,50,150,300],'Le disque et le son commencent-ils ensemble ? Un décalage positif programme le son après le disque.','Réponses « Ensemble »','Le disque dure 100 ms et le son de 600 Hz dure 60 ms. Les décalages matériels restent inconnus.'],
- 7:['Mémoire du cadre','Zoom initial (%)','zoom_pct',[100,130,160],'Mémorisez la vue pendant 1,2 s. Après une pause de 500 ms, comparez le second cadrage au premier.','Réponses « Plus serré » à cadrage identique','Si la seconde vue identique semble plus serrée, cela peut correspondre à un souvenir élargi. En série, les cadrages sont toujours identiques. En mode libre, ils peuvent varier. Les dessins et les essais répétés limitent la généralisation.'],
- 55:['Objets en mouvement','Cibles','n_cibles',[1,2,3,4],'Mémorisez les disques orangés parmi huit objets pendant 1,4 s. Suivez-les pendant 4 s, puis sélectionnez toutes les cibles après leur arrêt.','Ensembles entièrement corrects','Le nombre de cibles modifie la charge attentionnelle. Les trajectoires, la vitesse et la proximité entre objets influencent la difficulté.'],
+ 7:['Mémoire du cadre','Zoom initial (%)','zoom_pct',[100,130,160],'Mémorisez la vue pendant 1,2 s. Après une pause de 500 ms, comparez le second cadrage au premier.','Réponses « Plus serré » à cadrage identique','Si la seconde vue identique semble plus serrée, cela peut correspondre à un souvenir élargi. Chaque bloc comprend une vue plus large, une vue identique et une vue plus serrée, dans un ordre aléatoire. Les dessins et les essais répétés limitent la généralisation.'],
+ 55:['Objets en mouvement','Cibles','n_cibles',[1,2,3,4],'Mémorisez les disques cerclés parmi huit objets pendant 1,4 s. Suivez-les pendant 4 s, puis sélectionnez toutes les cibles après leur arrêt et validez.','Ensembles entièrement corrects','Le nombre de cibles modifie la charge attentionnelle. Les trajectoires, la vitesse et la proximité entre objets influencent la difficulté.'],
  6:['Vision périphérique','Espacement (px CSS)','espacement_px',[20,32,48],'Fixez la croix au centre. Lisez la lettre médiane du groupe présenté à droite durant 200 ms.','Identifications correctes','La distance est indiquée en pixels CSS. Sans calibration ni oculométrie, l’excentricité rétinienne reste inconnue.'],
  56:['Contraste','Contraste nominal (%)','contraste_pct',[1,3,8,20],'Un réseau de bandes apparaît pendant 300 ms. Indiquez son orientation.','Orientations correctes','Les valeurs modulent les niveaux de gris numériques. La luminance dépend de votre écran.'],
  9:['Silence dans le bruit','Silence (ms)','silence_ms',[0,5,15,50,100],'Écoutez 800 ms de bruit. Une interruption était-elle audible ? La condition 0 ms permet d’observer les fausses alarmes.','Réponses « Oui »','Il s’agit d’un bruit synthétique avec une seule interruption possible. Cette écoute ne mesure pas un seuil clinique.'],
@@ -27,11 +27,50 @@ function runDemo(root,id,task,state){
  root.innerHTML=`<p>${instructions}</p>${audio?'<p class="meta">Réglez le volume à un niveau confortable avant de lancer un essai.</p>':''}
  <div class="actions"><label>Mode <select id="plan"><option value="0">Essai libre</option><option value="1">Série · ${values.length} essais</option><option value="3">Série · ${3*values.length} essais</option></select></label>
  <label id="param">${label} <select id="level">${values.map(v=>'<option>'+v+'</option>').join('')}</select></label>
- <button class="solid" id="start">Lancer un essai</button><button id="stop" hidden>Arrêter</button></div>
- <div id="field"></div><p role="status"></p><div class="actions"><button id="csv">CSV</button><button id="empty">Effacer les essais</button></div>
+ <button class="solid" id="start">Lancer un essai</button><button id="end" hidden>Terminer la série</button></div>
+ <dialog id="trial" aria-labelledby="trialname"><div class="row"><strong id="trialname">${title}</strong><button id="stop">Arrêter</button></div><div id="field"></div><div id="cue" aria-live="polite"></div></dialog><p role="status"></p><div class="actions"><button id="csv">CSV</button><button id="empty">Effacer les essais</button></div>
  <div id="summary"></div><details><summary>Interprétation et limites</summary><p>${limit}</p><p>Adaptation pédagogique. Les durées sont programmées. Les résultats incluent les essais libres et les séries de cette tâche dans cet onglet. Exportez-les avant de fermer ou recharger la page.</p></details>`;
  const plan=get('#plan'),level=get('#level'),field=get('#field'),status=get('[role=status]'),start=get('#start'),stop=get('#stop'),csv=get('#csv'),empty=get('#empty');
- let queue=[],ctx=null,busy=false,token=0,block=0;
+ const trial=get('#trial'),cue=get('#cue'),end=get('#end');
+ let queue=state.queue??=[],ctx=null,busy=false,token=0,block=state.block;
+ const prompts={6:'Quelle était la lettre du milieu ?',7:'Comment était le second cadrage par rapport au premier ?',9:'Avez-vous entendu une interruption ?',10:'Les deux signaux ont-ils commencé ensemble ?',16:'Combien de flashs avez-vous vus ?',42:'Quelle case a changé ?',43:'Combien de flux avez-vous entendus ?',56:'Quelle était l’orientation des bandes ?'};
+ const feedback=(v,stim,response,score)=>{
+  if(id===7){
+   const ratio=Number(stim.split('_')[0]);
+   return 'Second cadrage '+(ratio===1?'identique':ratio<1?'plus large':'plus serré')+'.'
+  }
+  if(id===55)return 'Cibles retrouvées · '+response.split('_').filter(n=>stim.split('_').includes(n)).length+' / '+v+'.';
+  if([6,42,56].includes(id))return score?'Réponse correcte.':'Réponse attendue · '+stim+'.';
+  return ''
+ };
+ if(audio){
+  const test=document.createElement('button');test.textContent='Tester le son';test.id='sound';
+  root.querySelector('.actions').append(test);
+  test.onclick=async()=>{
+   if(busy)return;
+   test.disabled=true;start.disabled=true;
+   try{
+    await openAudio();
+    if(!root.isConnected)return;
+    const osc=ctx.createOscillator(),gain=ctx.createGain(),t=ctx.currentTime;
+    osc.frequency.value=600;osc.connect(gain);gain.connect(ctx.destination);
+    gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.055,t+.02);gain.gain.linearRampToValueAtTime(0,t+.45);
+    osc.start(t);osc.stop(t+.46);
+    await new Promise(resolve=>setTimeout(resolve,550));
+    status.textContent='Un bip a été joué. Si vous ne l’avez pas entendu, vérifiez la sortie audio et le volume.'
+   }catch{status.textContent='Lecture audio impossible. Vérifiez les autorisations du navigateur.'}
+   finally{clearStage();test.disabled=false;start.disabled=false}
+  }
+ }
+ async function openAudio(){
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  const device=ctx=new Audio();
+  let timer;
+  try{
+   await Promise.race([device.resume(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('audio')),2500)})]);
+   if(device.state!=='running')throw Error('audio')
+  }finally{clearTimeout(timer)}
+ }
  function update(){
   csv.disabled=empty.disabled=!rows.length;csv.textContent='↓ CSV ('+rows.length+')';
   get('#summary').innerHTML=rows.length?'<h3>'+metric+'</h3><div class="meta">'+label+' · Effectif et proportion par condition</div>'+values.map(v=>{
@@ -40,18 +79,22 @@ function runDemo(root,id,task,state){
    const n=a.reduce((s,r)=>s+r[6],0),pct=Math.round(100*n/a.length);
    return '<div class="stat"><strong>'+v+'</strong><div><i style="width:'+pct+'%"></i></div><span>'+n+'/'+a.length+' · '+pct+' %</span></div>'
   }).join(''):'';
+  if(id===7&&rows.length){
+   const valid=rows.filter(r=>r[6]!==null).length;
+   get('#summary').insertAdjacentHTML('beforeend','<p class="meta">'+valid+' paire(s) identique(s) sur '+rows.length+' essais. '+(valid?'Les autres paires sont exclues de ce calcul.':'Le bilan apparaîtra dès la première paire identique.')+'</p>')
+  }
  }
  function rest(){
   busy=false;plan.disabled=!!queue.length;level.disabled=false;empty.disabled=!rows.length||!!queue.length;
-  start.hidden=false;stop.hidden=!queue.length;start.textContent=queue.length?'Essai suivant · '+queue.length+' restant(s)':+plan.value?'Lancer la série':'Lancer un essai';
+  start.hidden=false;end.hidden=!queue.length;start.textContent=queue.length?'Essai suivant · '+queue.length+' restant(s)':+plan.value?'Lancer la série':'Lancer un essai';
  }
- plan.onchange=()=>{get('#param').hidden=!!+plan.value;rest()};
- level.value=String(values[Math.floor(values.length/2)]);
- function clearStage(){field.replaceChildren();if(ctx){ctx.close().catch(()=>{});ctx=null}}
- function abort(){
-  token++;queue=[];clearStage();rest();status.textContent='Arrêt. Les essais terminés restent disponibles.'
+ plan.value=state.plan||'0';get('#param').hidden=!!+plan.value;plan.onchange=()=>{state.plan=plan.value;get('#param').hidden=!!+plan.value;rest()};
+ level.value=state.level??String(values[Math.floor(values.length/2)]);level.onchange=()=>{state.level=level.value};
+ function clearStage(){if(trial.open)trial.close();cue.replaceChildren();field.replaceChildren();if(ctx){ctx.close().catch(()=>{});ctx=null}}
+ function abort(finish=false){
+  token++;if(finish)queue.length=0;clearStage();rest();status.textContent=queue.length?'Essai interrompu. Reprenez la série sans perdre cet essai.':'Arrêt. Les essais terminés restent disponibles.'
  }
- stop.onclick=abort;
+ stop.onclick=()=>abort();end.onclick=()=>abort(true);trial.oncancel=e=>{e.preventDefault();abort()};
  const visibility=()=>{if(document.hidden&&busy)abort()};
  document.addEventListener('visibilitychange',visibility);
  root.cleanup=()=>{document.removeEventListener('visibilitychange',visibility);abort()};
@@ -62,22 +105,26 @@ function runDemo(root,id,task,state){
   if(busy)return;
   if(!queue.length&&+plan.value){
    block=++state.block;
-   queue=Array.from({length:+plan.value},()=>mix([...values])).flat()
+   const ratios=mix([.84,1,1.16]);
+   for(let b=0;b<+plan.value;b++){
+    queue.push(...mix(values.map((value,i)=>({value,ratio:ratios[(i+b)%3]}))))
+   }
   }
-  const v=queue.length?queue.shift():values[level.selectedIndex],serial=++token;
+  const v=queue.length?queue[0].value:values[level.selectedIndex],serial=++token;
   busy=true;plan.disabled=level.disabled=empty.disabled=true;start.hidden=true;stop.hidden=false;status.textContent='';
   const active=()=>serial===token&&root.isConnected;
   const pause=async ms=>{if(ms)await new Promise(r=>setTimeout(r,ms));if(!active())throw Error('cancel')};
   let asked;
   function record(stim,response,score){
    if(!active()||!busy)return;
-   rows.push([id,rows.length+1,+plan.value?block:0,v,stim,response,score===null?null:Number(score),Math.round(performance.now()-asked),'4.0']);
-   clearStage();update();rest();status.textContent=(queue.length?'Réponse enregistrée.':(+plan.value?'Série terminée. ':'')+'Réponse enregistrée · '+response+'.');
+   if(queue.length)queue.shift();
+   rows.push([id,rows.length+1,+plan.value?block:0,v,stim,response,score===null?null:Number(score),Math.round(performance.now()-asked),'4.0.1']);
+   clearStage();update();rest();status.textContent=queue.length?'Réponse enregistrée.':(+plan.value?'Série terminée. ':'')+(id===55?'':('Réponse enregistrée · '+response+'. '))+(+plan.value?'':feedback(v,stim,response,score));
    start.focus({preventScroll:true});start.scrollIntoView({block:'nearest'})
   }
   const button=(target,text,fn)=>{const b=document.createElement('button');b.textContent=text;b.onclick=fn;target.append(b);return b};
   function ask(options,stim,score){
-   const bar=document.createElement('div');bar.className='answers';field.replaceChildren(bar);
+   cue.textContent=prompts[id];const bar=document.createElement('div');bar.className='answers';field.replaceChildren(bar);
    for(const option of options)button(bar,option,()=>record(stim,option,score(option)));
    asked=performance.now()
   }
@@ -86,15 +133,15 @@ function runDemo(root,id,task,state){
   }
   const fix='<path d="M154 105h12M160 99v12" stroke="currentColor" stroke-width="2"/>';
   svg(fix);
-  field.scrollIntoView({block:'center',behavior:'instant'});
   try{
+   trial.showModal();cue.textContent='';
    if(audio){
-    ctx=new AudioContext();await ctx.resume();if(!active())return
+    await openAudio();if(!active())return
    }
    svg(fix);await pause(450);
    if(id===49){
     const shapes=mix(['ronde','anguleuse']);
-    field.innerHTML='<div><h3>'+v+'</h3><div class="answers"></div></div>';
+    cue.textContent='Quelle forme correspond au mot ?';field.innerHTML='<div><h3>'+v+'</h3><div class="answers"></div></div>';
     for(const shape of shapes){
      const points=Array.from({length:180},(_,j)=>{
       const a=j*Math.PI/90,r=shape==='ronde'?35+6*Math.cos(5*a):21+24*Math.abs((j%20)/10-1);
@@ -108,21 +155,24 @@ function runDemo(root,id,task,state){
    if(id===42){
     const k=pick([...Array(12).keys()]),sizes=Array.from({length:12},()=>pick([10,22]));
     const grid=()=>svg(sizes.map((r,j)=>'<circle cx="'+(55+(j%4)*70)+'" cy="'+(35+Math.floor(j/4)*70)+'" r="'+r+'" fill="currentColor"/>').join(''));
-    grid();await pause(900);field.replaceChildren();await pause(v);sizes[k]=32-sizes[k];grid();await pause(900);
+    grid();await pause(900);if(v){field.replaceChildren();await pause(v)}sizes[k]=32-sizes[k];grid();await pause(900);
     ask(Array.from({length:12},(_,i)=>i+1),k+1,a=>a===k+1);get('.answers').classList.add('cells')
    }
    if(id===7){
-    const ratio=+plan.value?1:pick([1,1,.84,1.16]),hue=pick([10,80,164,218]),x=pick([125,165,190]);
+    const ratio=queue.length?queue[0].ratio:pick([1,1,.84,1.16]),hue=pick([10,80,164,218]),x=pick([125,165,190]);
     function scene(z){
-     const w=32000/z;
-     svg(`<rect width="320" height="210" fill="#cfe5df"/><circle cx="238" cy="48" r="20" fill="#fff1ba"/><path d="M0 128L82 26 160 108 220 65 320 130V210H0" fill="#6c9188"/><path d="M0 140Q90 116 320 144V210H0" fill="#c1b878"/><path d="M${x} 135L${x+80} 210H${x-4}Z" fill="#ece0bf"/><g transform="translate(${x} 120)"><rect x="-32" y="-25" width="64" height="42" fill="#fff4d8"/><path d="M-40 -25L0 -58 40 -25" fill="hsl(${hue} 45% 39%)"/><path d="M-6 17V-9H6V17M-24 -15h10v11h-10M14 -15h10v11H14" fill="#34514a"/></g>${[22,57,84,255,286,310].map((x,i)=>'<path transform="translate('+x+' '+(142+i%3*13)+')" d="M0 0v-24" stroke="#60492e" stroke-width="5"/><circle cx="'+x+'" cy="'+(108+i%3*13)+'" r="16" fill="#29594d"/>').join('')}`,[160-w/2,105-w*210/640,w,w*210/320].join(' '))
+     const w=32000*.84/z;
+     svg(`<rect width="320" height="210" fill="#cfe5df"/><circle cx="238" cy="48" r="20" fill="#fff1ba"/><path d="M0 128L82 26 160 108 220 65 320 130V210H0" fill="#6c9188"/><path d="M0 140Q90 116 320 144V210H0" fill="#c1b878"/><path d="M${x} 135L${x+80} 210H${x-4}Z" fill="#ece0bf"/><g transform="translate(${x} 120)"><rect x="-32" y="-25" width="64" height="42" fill="#fff4d8"/><path d="M-40 -25L0 -58 40 -25" fill="hsl(${hue} 45% 39%)"/><path d="M-6 17V-9H6V17M-24 -15h10v11h-10M14 -15h10v11H14" fill="#34514a"/></g>${[22,57,84,255,286,310].map((x,i)=>'<path transform="translate('+x+' '+(142+i%3*13)+')" d="M0 0v-24" stroke="#60492e" stroke-width="5"/><circle cx="'+x+'" cy="'+(108+i%3*13)+'" r="16" fill="#29594d"/>').join('')}`,[160-w/2,105-w*210/640,w,w*210/320].join(' '));
+     const frame=field.firstElementChild;
+     const width=Math.min(field.clientWidth,field.clientHeight*320/210);
+     frame.style.width=width+'px';frame.style.height=width*210/320+'px';frame.style.overflow='hidden'
     }
     scene(v);await pause(1200);svg(fix);await pause(500);scene(v*ratio);await pause(1200);
     ask(['Plus large','Identique','Plus serré'],[ratio,x,hue].join('_'),a=>ratio===1?a==='Plus serré':null)
    }
    if(id===6){
     const letters=['H','K','N','R'],target=pick(letters);
-    field.innerHTML='<div style="width:100%;position:relative;font:18px monospace">+'+[-1,0,1].map(n=>'<span style="position:absolute;left:calc(75% + '+(n*v)+'px);transform:translateX(-50%)">'+(n?pick(letters):target)+'</span>').join('')+'</div>';
+    field.innerHTML='<div style="width:100%;position:relative;font:18px monospace">+'+[-1,0,1].map(n=>'<span style="position:absolute;left:calc(75% + '+(n*v)+'px);transform:translateX(-50%)">'+(n?pick(letters.filter(l=>l!==target)):target)+'</span>').join('')+'</div>';
     await pause(200);ask(letters,target,a=>a===target)
    }
    if(id===56){
@@ -141,7 +191,8 @@ function runDemo(root,id,task,state){
     let elapsed=0,previous=performance.now();
     while(elapsed<4){
      const now=await new Promise(requestAnimationFrame);if(!active())return;
-     const dt=Math.max(0,Math.min(.05,(now-previous)/1000));previous=now;elapsed+=dt;
+     const delta=Math.max(0,(now-previous)/1000);previous=now;elapsed+=delta;
+     const dt=Math.min(.05,delta);
      for(const b of balls){
       for(const [axis,max] of [['x',303],['y',193]]){
        b[axis]+=dt*b['d'+axis];
@@ -154,19 +205,27 @@ function runDemo(root,id,task,state){
      }
      draw(false)
     }
+    const validate=button(cue,'Valider',()=>{if(selected.size===v)record(targets.join('_'),[...selected].sort().join('_'),targets.every(j=>selected.has(j)))});
+    const count=document.createElement('span');cue.prepend(count);
+    function refresh(){validate.disabled=selected.size!==v;count.textContent='Disques sélectionnés · '+selected.size+' / '+v+' '}
+    refresh();
     const group=get('#field svg');group.removeAttribute('aria-hidden');
     group.querySelectorAll('circle').forEach((el,i)=>{
      el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label','Disque '+(i+1));el.style.cursor='pointer';
      el.onclick=()=>{
-      if(selected.has(i))selected.delete(i);else selected.add(i);
+      if(selected.has(i))selected.delete(i);else if(selected.size<v)selected.add(i);else return;
       el.setAttribute('fill',selected.has(i)?'var(--accent)':'currentColor');
-      if(selected.size===v)record(targets.join('_'),[...selected].sort().join('_'),targets.every(j=>selected.has(j)))
+      el.setAttribute('aria-pressed',String(selected.has(i)));el.setAttribute('stroke',selected.has(i)?'currentColor':'none');el.setAttribute('stroke-width','3');refresh()
      };
      el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();el.onclick()}}
-    });asked=performance.now();status.textContent='Sélectionnez '+v+' disque(s).'
+    });asked=performance.now();
    }
    if(audio){
     const zero=ctx.currentTime+.4;
+    const audioStart=performance.now();
+    function checkAudio(){
+     if(ctx.state!=='running'||performance.now()-audioStart>6000)throw Error('audio')
+    }
     function tone(t,hz,duration){
      const osc=ctx.createOscillator(),gain=ctx.createGain();
      osc.frequency.value=hz;osc.connect(gain);gain.connect(ctx.destination);
@@ -178,23 +237,23 @@ function runDemo(root,id,task,state){
      const b=ctx.createBuffer(1,Math.round(ctx.sampleRate*.8),ctx.sampleRate),arr=b.getChannelData(0);
      for(let i=0;i<arr.length;i++)arr[i]=Math.abs(i-arr.length/2)<v*ctx.sampleRate/2000?0:(Math.random()-.5)*.09*Math.min(1,i/300,(arr.length-i)/300);
      const node=ctx.createBufferSource();node.buffer=b;node.connect(ctx.destination);node.start(zero);
-     await pause(1350);ask(['Oui','Non'],v,a=>a==='Oui')
+     await pause(1350);checkAudio();ask(['Oui','Non'],v,a=>a==='Oui')
     }
     if(id===43){
      for(let i=0;i<32;i++)if(i%4!==3)tone(zero+i*.12,i%4===1?440*2**(v/12):440,.09);
-     await pause(4300);ask(['Un flux','Deux flux'],v,a=>a==='Deux flux')
+     await pause(4300);checkAudio();ask(['Un flux','Deux flux'],v,a=>a==='Deux flux')
     }
     if(id===10||id===16){
      if(id===10)tone(zero+v/1000,600,.06);
      else for(let j=0;j<v;j++)tone(zero+j*.07,850,.02);
      const disk='<circle cx="160" cy="'+(id===10?105:53)+'" r="20" fill="currentColor"/>';
-     let seen=false;
+     let seen=false,removed=false;
      while(active()){
       await new Promise(requestAnimationFrame);if(!active())return;
-      const t=ctx.currentTime-zero;
+      checkAudio();const t=ctx.currentTime-zero;
       if(t>=0&&!seen){svg((id===16?fix:'')+disk);seen=true}
-      else if(t>=(id===10 ? .1 : .033))svg(fix);
-      if(t>.55)break
+      else if(!removed&&t>=(id===10 ? .1 : .033)){svg(fix);removed=true}
+      if(t>.55&&removed)break
      }
      if(id===10)ask(['Ensemble','Décalés'],v,a=>a==='Ensemble');
      else ask(['Un','Deux','Autre'],1,a=>a==='Deux')
