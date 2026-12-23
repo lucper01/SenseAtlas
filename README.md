@@ -1,6 +1,12 @@
-# SenseAtlas 4.0.1
+# SenseAtlas 4.1
 
 Atlas francophone de psychologie expérimentale, de psychophysique et de neurosciences sensorielles. Le volume 04 réunit 76 fiches et 334 références distinctes. Les quatre nouvelles fiches traitent de la mémoire du cadrage, de la profondeur de champ, des potentiels évoqués olfactifs et de la variabilité de l’effet McGurk.
+
+![Interface de lecture de SenseAtlas](preview.webp)
+
+Le thème sombre est activé à la première ouverture de cette édition. Le bouton soleil ou lune mémorise ensuite le thème choisi. Dans la liste et les fiches, chaque couleur est associée à un pictogramme et au nom de la modalité. Les motifs de points sont décoratifs. Ils ne représentent aucune mesure expérimentale.
+
+Les polices Oxanium et Space Grotesk sont embarquées pour le fonctionnement hors connexion. Leurs licences figurent dans [FONTS.txt](FONTS.txt).
 
 ## Utilisation
 

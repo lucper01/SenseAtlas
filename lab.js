@@ -33,7 +33,7 @@ let mode=1,demo=7,tree=0,evidence=0,focusStudy=null,measure='',ceiling=2000;
 function dossierFor(i){return dossiers.findIndex(d=>d[0]===i||d[6]?.includes(i))}
 function labLinks(i){
  const links=[times.some(t=>t[0]===i),demos.includes(i),dossierFor(i)>=0,true,demos.includes(i)];
- return '<div class="actions"><small>Ateliers</small>'+modules.map(([name],k)=>links[k]?'<button onclick="enterLab('+k+','+i+')">'+name+' ↗</button>':'').join('')+'</div>'
+ return '<div class="actions"><small>Ateliers</small>'+modules.map(([name],k)=>links[k]?'<button onclick="enterLab('+k+','+i+')">'+name+' ↗︎</button>':'').join('')+'</div>'
 }
 function enterLab(k,i){
  mode=k;view=4;focusStudy=i??null;
@@ -47,9 +47,10 @@ function enterLab(k,i){
  const target=i===undefined?null:(k===3||k===0?$('panel').querySelector('details[open]'):$('stage')||$('panel').querySelector('.grid'));
  (target||$('lab')).scrollIntoView({block:'start'})
 }
-function read(i){return '<button onclick="openCard('+i+')">Fiche · '+card(i)[3]+' ↗</button>'}
+function read(i){return '<button onclick="openCard('+i+')">Fiche · '+card(i)[3]+' ↗︎</button>'}
 function choices(rows,selected,action){
- return '<div class="actions">'+rows.map(([i,title])=>'<button aria-pressed="'+(i===selected)+'" onclick="'+action+'='+i+';focusStudy=null;showLab();revealSelection()">'+title+'</button>').join('')+'</div>'
+ const games=action==='demo';
+ return '<div class="actions'+(games?' games':'')+'">'+rows.map(([i,title])=>'<button '+(games?'style="--h:'+hues[code(card(i))]+'" ':'')+'aria-pressed="'+(i===selected)+'" onclick="'+action+'='+i+';focusStudy=null;showLab();revealSelection()">'+(games?taskArt(i):'')+title+'</button>').join('')+'</div>'
 }
 function revealSelection(){
  const target=$('stage')||$('panel').querySelector('.grid,.branch');
@@ -85,11 +86,11 @@ function showLab(){
   panel.innerHTML='<h2>Arbre des études</h2><p>Explorez les '+cards.length+' fiches par question puis par année. Les ramifications indiquent des liens thématiques. Les filiations documentées sont précisées dans les dossiers de lecture critique.</p>'+choices(branches.map(([title,list],k)=>[k,title+' · '+list.length]),tree,'tree')+
    '<h3>'+branches[tree][0]+'</h3>'+studies.map(c=>{
     const i=c[0],z=source(c);
-    return '<details class="branch" '+(focusStudy===i?'open':'')+'><summary>'+z.y+' · '+c[3]+'</summary><p>'+c[4]+'</p><p>'+c[5]+'</p><div class="actions">'+read(i)+(dossierFor(i)>=0?'<button onclick="enterLab(2,'+i+')">Lecture critique ↗</button>':'')+'</div>'+citation(z)+'<details><summary>Autres études de la même modalité</summary><div class="actions">'+(cards.filter(a=>a[0]!==i&&a[1]===c[1]).map(a=>read(a[0])).join('')||'Aucune autre étude pour cette combinaison de modalités.')+'</div></details></details>'
+    return '<details class="branch" '+(focusStudy===i?'open':'')+'><summary>'+z.y+' · '+c[3]+'</summary><p>'+c[4]+'</p><p>'+c[5]+'</p><div class="actions">'+read(i)+(dossierFor(i)>=0?'<button onclick="enterLab(2,'+i+')">Lecture critique ↗︎</button>':'')+'</div>'+citation(z)+'<details><summary>Autres études de la même modalité</summary><div class="actions">'+(cards.filter(a=>a[0]!==i&&a[1]===c[1]).map(a=>read(a[0])).join('')||'Aucune autre étude pour cette combinaison de modalités.')+'</div></details></details>'
    }).join('');return
  }
  panel.innerHTML='<h2>'+(mode===1?'Expérimenter la perception':'Bibliothèque de protocoles')+'</h2>'+choices(demos.map(i=>[i,tasks[i][0]]),demo,'demo')+
-  '<div class="row"><small>'+labels(card(demo))+' / '+card(demo)[2]+'</small><button onclick="enterLab('+(mode===1?4:1)+','+demo+')">'+(mode===1?'Version hors ligne ↓':'Essayer ici ↗')+'</button></div><h3>'+card(demo)[3]+'</h3><div id="stage"></div>';
+  '<div class="row"><small>'+labels(card(demo))+' / '+card(demo)[2]+'</small><button onclick="enterLab('+(mode===1?4:1)+','+demo+')">'+(mode===1?'Version hors ligne ↓':'Essayer ici ↗︎')+'</button></div><h3>'+card(demo)[3]+'</h3><div id="stage"></div>';
  if(mode===1){
   if(!sessions.has(demo))sessions.set(demo,{rows:[],block:0});
   runDemo($('stage'),demo,tasks[demo],sessions.get(demo));
@@ -99,9 +100,9 @@ function showLab(){
   $('stage').innerHTML=`<p>${guide}</p><div class="limit"><h4>${label}</h4>${values.join(' · ')}<h4>Mesure du bilan</h4>${metric}<p>${limit}</p></div>
   <p>Le fichier HTML s’ouvre hors ligne avec un navigateur. Il contient le code, la référence et les exports CSV. Le JSON décrit les réglages.</p>
   <div class="actions"><button class="solid" id="download">↓ Protocole HTML</button><button id="json">↓ Paramètres JSON</button></div>
-  <a href="https://github.com/lucper01/SenseAtlas/issues/new?title=Proposition%20de%20protocole&body=Question%20%3A%0AParadigme%20%3A%0AVariables%20%3A%0ASources%20%3A%0ALicence%20%3A">Proposer un protocole sur GitHub ↗</a>`;
+  <a href="https://github.com/lucper01/SenseAtlas/issues/new?title=Proposition%20de%20protocole&body=Question%20%3A%0AParadigme%20%3A%0AVariables%20%3A%0ASources%20%3A%0ALicence%20%3A">Proposer un protocole sur GitHub ↗︎</a>`;
   $('json').onclick=()=>saveFile('SenseAtlas-'+demo+'.json',JSON.stringify({version:'4.0.1',id:demo,label,key,values,guide,metric,limit,reference:source(card(demo))},null,2),'application/json');
-  $('download').onclick=()=>saveFile('SenseAtlas-'+demo+'.html','<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SenseAtlas · '+card(demo)[3]+'</title><style>'+document.querySelector('style').textContent+'</style><div id="lab"><small>SenseAtlas / 4.0.1</small><h2>'+card(demo)[3]+'</h2><div id="stage"></div>'+citation(source(card(demo)))+'</div><script>'+saveFile.toString()+';('+runDemo.toString()+')(document.getElementById("stage"),'+demo+','+JSON.stringify(tasks[demo])+',{rows:[],block:0})</script></html>','text/html');
+  $('download').onclick=()=>saveFile('SenseAtlas-'+demo+'.html','<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SenseAtlas · '+card(demo)[3]+'</title><style>'+document.querySelector('style').textContent.replace(/@font-face[^}]+}/g,'')+'</style><div id="lab"><small>SenseAtlas / 4.0.1</small><h2>'+card(demo)[3]+'</h2><div id="stage"></div>'+citation(source(card(demo)))+'</div><script>'+saveFile.toString()+';('+runDemo.toString()+')(document.getElementById("stage"),'+demo+','+JSON.stringify(tasks[demo])+',{rows:[],block:0})</script></html>','text/html');
  }
  panel.insertAdjacentHTML('beforeend','<div class="actions">'+read(demo)+'</div>'+citation(source(card(demo))))
 }

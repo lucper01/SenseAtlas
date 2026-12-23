@@ -1,5 +1,5 @@
-const version='senseatlas-v4.0.1';
-const assets=['./','index.html','cards.js','refs.js','volume4.js','tasks.js','lab.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png'];
+const version='senseatlas-v4.1.0';
+const assets=['./','index.html','cards.js','refs.js','volume4.js','tasks.js','lab.js','cockpit.js','space.woff2','oxanium.woff2','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png'];
 const paths=new Set(assets.map(path=>new URL(path,self.registration.scope).href));
 self.addEventListener('install',event=>event.waitUntil(caches.open(version).then(cache=>cache.addAll(assets))));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
