@@ -1,4 +1,4 @@
-const release='4.1.1';
+const release='4.1.2';
 const version='senseatlas-v'+release;
 const assets=['./','index.html','cards.js','refs.js','volume4.js','tasks.js','lab.js','cockpit.js','space.woff2','oxanium.woff2','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png'];
 const paths=new Set(assets.map(path=>new URL(path,self.registration.scope).href));

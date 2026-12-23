@@ -37,9 +37,11 @@ Chaque ligne du CSV contient la fiche, le numéro d’essai, la série (0 en mod
 | Double flash | Deux flashs rapportés |
 | Changement | Case correcte |
 | Flux auditifs | Deux flux rapportés |
-| Bouba et Kiki | Forme arrondie choisie |
+| Bouba et Kiki | Bouba avec la forme ronde ou Kiki avec la forme anguleuse |
 | Objets en mouvement | Ensemble exact des cibles |
 | Contraste | Orientation correcte |
+
+Depuis la version 4.1.2, l’indicateur de Bouba et Kiki code l’association typique de chaque mot. Pour les anciens exports, recalculer cet indicateur à partir de mot et reponse. La valeur 1 correspond aux couples Bouba / ronde et Kiki / anguleuse, indépendamment du côté affiché.
 
 Pour le cadrage, le stimulus code le rapport de zoom du test au premier dessin, la position horizontale de la maison et la teinte du toit. Un rapport différent de 1 laisse l’indicateur vide. Le bilan ne porte que sur les vues identiques. Chaque bloc de trois essais présente les trois rapports (0,84, 1 et 1,16) dans un ordre aléatoire. Sur trois blocs, chaque rapport est associé une fois à chaque zoom initial. En essai libre, le rapport est tiré au hasard avec une probabilité de 50 % pour le cadrage identique.
 

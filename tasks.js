@@ -1,6 +1,6 @@
 // Configuration commune au lecteur et aux téléchargements autonomes.
 const tasks={
- 49:['Bouba et Kiki','Mot','mot',['Bouba','Kiki'],'Choisissez la forme qui évoque le mot affiché. La position des formes varie.','Proportion de formes arrondies','Les mots sont écrits. La forme des lettres peut participer à l’association observée.'],
+ 49:['Bouba et Kiki','Mot','mot',['Bouba','Kiki'],'Choisissez la forme qui évoque le mot affiché. La position des formes varie.','Associations typiques par mot','Les mots sont écrits. La forme des lettres peut participer à l’association observée.'],
  42:['Changement','Intervalle (ms)','intervalle_ms',[0,200,500],'Repérez le cercle dont la taille change entre deux grilles de 900 ms. Sélectionnez sa case après la seconde grille.','Localisations correctes','Le blanc intercalé peut rendre le changement moins saillant. La grille simplifie les scènes usuelles.'],
  10:['Simultanéité','Décalage (ms)','soa_ms',[-300,-150,-50,0,50,150,300],'Le disque et le son commencent-ils ensemble ? Un décalage positif programme le son après le disque.','Réponses « Ensemble »','Le disque dure 100 ms et le son de 600 Hz dure 60 ms. Les décalages matériels restent inconnus.'],
  7:['Mémoire du cadre','Zoom initial (%)','zoom_pct',[100,130,160],'Mémorisez la vue pendant 1,2 s. Après une pause de 500 ms, comparez le second cadrage au premier.','Réponses « Plus serré » à cadrage identique','Si la seconde vue identique semble plus serrée, cela peut correspondre à un souvenir élargi. Chaque bloc comprend une vue plus large, une vue identique et une vue plus serrée, dans un ordre aléatoire. Les dessins et les essais répétés limitent la généralisation.'],
@@ -79,6 +79,9 @@ function runDemo(root,id,task,state){
    const n=a.reduce((s,r)=>s+r[6],0),pct=Math.round(100*n/a.length);
    return '<div class="stat"><strong>'+v+'</strong><div><i style="width:'+pct+'%"></i></div><span>'+n+'/'+a.length+' · '+pct+' %</span></div>'
   }).join(''):'';
+  if(id===49&&rows.length){
+   get('#summary').insertAdjacentHTML('beforeend','<p class="meta">Bouba · forme ronde. Kiki · forme anguleuse. Chaque proportion porte uniquement sur les essais du mot concerné. Ces associations sont des tendances, chaque choix reste valable.</p>')
+  }
   if(id===7&&rows.length){
    const valid=rows.filter(r=>r[6]!==null).length;
    get('#summary').insertAdjacentHTML('beforeend','<p class="meta">'+valid+' paire(s) identique(s) sur '+rows.length+' essais. '+(valid?'Les autres paires sont exclues de ce calcul.':'Le bilan apparaîtra dès la première paire identique.')+'</p>')
@@ -118,7 +121,7 @@ function runDemo(root,id,task,state){
   function record(stim,response,score){
    if(!active()||!busy)return;
    if(queue.length)queue.shift();
-   rows.push([id,rows.length+1,+plan.value?block:0,v,stim,response,score===null?null:Number(score),Math.round(performance.now()-asked),'4.0.1']);
+   rows.push([id,rows.length+1,+plan.value?block:0,v,stim,response,score===null?null:Number(score),Math.round(performance.now()-asked),'4.1.2']);
    clearStage();update();rest();status.textContent=queue.length?'Réponse enregistrée.':(+plan.value?'Série terminée. ':'')+(id===55?'':('Réponse enregistrée · '+response+'. '))+(+plan.value?'':feedback(v,stim,response,score));
    start.focus({preventScroll:true});start.scrollIntoView({block:'nearest'})
   }
@@ -147,7 +150,7 @@ function runDemo(root,id,task,state){
       const a=j*Math.PI/90,r=shape==='ronde'?35+6*Math.cos(5*a):21+24*Math.abs((j%20)/10-1);
       return [50+r*Math.cos(a),50+r*Math.sin(a)].join(',')
      }).join(' ');
-     const b=button(get('.answers'),'',()=>record(shapes[0]+'_gauche',shape,shape==='ronde'));
+     const b=button(get('.answers'),'',()=>record(shapes[0]+'_gauche',shape,shape===(v==='Kiki'?'anguleuse':'ronde')));
      b.setAttribute('aria-label',shape);b.innerHTML='<svg width="100%" viewBox="0 0 100 100"><polygon points="'+points+'" fill="currentColor"/></svg>';b.style.width='42%'
     }
     asked=performance.now()
